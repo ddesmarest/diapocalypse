@@ -11,6 +11,8 @@ scene: studio
 
 Markdown files in, a hand-drawn 3D presentation out. No server, no templates, no dragging text boxes around.
 
+![Diapocalypse](assets/logo.svg)
+
 Note:
 Welcome. This deck is itself built with diapocalypse: every slide you see is a small Markdown file.
 

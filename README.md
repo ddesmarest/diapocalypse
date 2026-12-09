@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.png">
+    <img src="assets/logo-wordmark.png" alt="Diapocalypse" width="480">
+  </picture>
+</p>
+
 # Diapocalypse
 
 **The end of the world, as PowerPoint knows it.**

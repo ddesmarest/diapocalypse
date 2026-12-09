@@ -122,6 +122,9 @@ body {
 .layout-title .slide-content p:has(img) { display: flex; gap: 22px; margin-top: 46px; }
 .layout-title .slide-content img { height: 64px; padding: 12px 18px; background: #fff; border: 1.5px solid var(--rule); border-radius: 10px; }
 .layout-title .slide-footer { display: none; }
+/* Project logo on the demo title slide: top-right corner, no partner-logo box. */
+.layout-title .slide-content p:has(img[alt="Diapocalypse"]) { position: absolute; top: 84px; right: 112px; margin: 0; }
+.layout-title .slide-content img[alt="Diapocalypse"] { height: 150px; padding: 0; background: none; border: 0; border-radius: 0; }
 
 /* ---- layout: section ---- */
 .layout-section { background: var(--sectionbg); justify-content: center; padding-left: 128px; }
