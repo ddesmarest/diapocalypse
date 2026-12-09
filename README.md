@@ -1,0 +1,181 @@
+# Diapocalypse
+
+**The end of the world, as PowerPoint knows it.**
+
+Diapocalypse turns a folder of Markdown files into a presentation shown on a computer screen inside a hand-drawn 3D set (an architect's office, a mountain chalet, a war room…). It is made for people who would rather write text than drag boxes around.
+
+- **Slides are text.** One Markdown file per slide, versioned in Git, with readable diffs.
+- **No server, no install to present.** The build is a static folder. Double-click `index.html`, even offline or from a USB stick.
+- **Sketched 3D sets.** Sixteen sets drawn like an architect's sketch with [three.js](https://threejs.org). They draw themselves stroke by stroke, and the camera flies between them when the set changes.
+- **Presenter window.** Speaker notes, a preview of the next slide, a timer against each slide's planned duration, and a ruler to jump to any slide.
+- **Components for common slide shapes:** cards, big numbers, bar charts, timelines, cycles, stories, key messages revealed one by one, and [Mermaid](https://mermaid.js.org) diagrams.
+
+*Diapo* is French for slide.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) (with npm) and [just](https://github.com/casey/just). Chrome or Chromium is only needed for screenshots and PDF export.
+
+```bash
+git clone https://github.com/<you>/diapocalypse.git
+cd diapocalypse
+just build   # installs the npm dependencies on first run, then builds web/dist/
+just open    # opens web/dist/index.html in your browser
+```
+
+The demo deck in `web/slides-demo/` presents diapocalypse itself. Use it as a starting point.
+
+## Writing slides
+
+Create a folder in `web/`, for example `web/my-talk/`, and build it with `just slides=my-talk build` (or `SLIDES=my-talk just build`).
+
+### One file per slide
+
+Slides are ordered by file name (`01-title.md`, `02-why.md`, …):
+
+```markdown
+---
+layout: default
+kicker: Chapter 2
+duration: 3
+scene: openspace
+---
+# The slide title
+
+Any Markdown: **bold**, lists, tables, `code`, images.
+
+Note:
+Everything after the `Note:` line is a speaker note, shown only in the presenter window.
+```
+
+- The first `# heading` is the slide title.
+- A line containing only `Note:` (or `Notes:`) starts the speaker notes. Avoid such a line inside a code block.
+- The build lists every `✏️` marker it finds, so you can mark content still to write.
+- Images go in an `assets/` folder at the repository root and are referenced as `assets/<file>`. Percent-encode spaces in file names. The build copies the images the slides use.
+
+### Front matter
+
+All keys are optional:
+
+| Key | Meaning |
+|---|---|
+| `layout` | `title`, `section` or `default` |
+| `kicker` | Small colored line above the title (`title` and `default` layouts) |
+| `lede` | Introductory sentence |
+| `num` | Section number (`section` layout) |
+| `part` | Footer label from this slide on (defaults to the title of the latest section slide) |
+| `scene` | 3D set from this slide on (see [Sets](#sets)), `office` by default |
+| `duration` | Planned time in minutes, decimals allowed, used by the presenter timer |
+
+### Components
+
+Components are container blocks, `:::name args` … `:::`. They can be nested, and `+++` separates parts.
+
+| Block | Content |
+|---|---|
+| `:::cols` | Columns, separated by `+++` |
+| `:::cards` | Cards, separated by `+++`. A first line ending in ` !` highlights the card |
+| `:::bignum` | Value line + caption, items separated by `+++` |
+| `:::bars` | `- label \| number \| shown text`, a trailing ` !` highlights |
+| `:::timeline` | `- label \| text`, `head · description` for two lines, a trailing ` !` highlights |
+| `:::cycle` | `- step` lines; `:::cycle small active=N` for a corner reminder |
+| `:::key` | Key message, revealed by → |
+| `:::ask` | Question to the audience, revealed by → |
+| `:::story Title` | Framed anecdote; `:::story Tag \| Title` sets the tag |
+| `:::source` | Small print: sources, footnotes |
+| `:::visual` | Placeholder for a drawing to come |
+| `:::mermaid` | Raw Mermaid source, drawn in the deck's colors |
+
+Example:
+
+```markdown
+:::cards
+### Fast
+Builds in a second.
++++
+### Offline !
+Works from file://.
+:::
+
+:::timeline
+- 2004 | Markdown
+- Today | Diapocalypse !
+:::
+```
+
+Slides are authored at 1600×900. When content overflows, it is scaled down (to 62% at most). `just check` lists the slides that had to shrink.
+
+## Presenting
+
+| Key | Action |
+|---|---|
+| → ← (PageDown/PageUp, Space, Backspace) | Next / previous. `:::key` and `:::ask` blocks are revealed one per press first |
+| Home / End | First / last slide |
+| ↓ ↑ | Camera shots: `screen` → `desk` → `room` |
+| Mouse (away from the screen) | Drag to orbit, right-drag to pan, wheel to zoom |
+| P | Presenter window |
+| F | Fullscreen |
+| H | Help |
+
+When the set changes, the first press only pulls the camera back to the desk. The second press erases the old set and draws the new one. Press the opposite arrow to cancel.
+
+The presenter window (P) shows the notes, the next slide, the elapsed time (click it to reset), the slide's planned duration and the target time, and the clock. In the ruler at the bottom, click a tick, or type a slide number and press Enter, to jump to that slide.
+
+The state is kept in the URL, e.g. `index.html#s=12&shot=desk`, so a reload keeps your place and a link opens a precise slide.
+
+## Sets
+
+| `scene:` | Set |
+|---|---|
+| `office` | Small office: desk, lamp, shelf, glass mug |
+| `openspace` | Rows of cubicles, wall clock, colleagues |
+| `cafe` | New York café: brick wall, espresso counter |
+| `airport` | Airport hall, departure board, landing planes |
+| `van` | Camper van by a mountain lake, campfire |
+| `train` | High-speed train, landscape passing by |
+| `sailboat` | Sailboat cabin, chart table, swinging lantern |
+| `library` | Library with gallery and sliding ladder |
+| `chalet` | Mountain chalet, fireplace, falling snow |
+| `studio` | Architect's studio, crane turning outside |
+| `datacenter` | Data center aisles, blinking LEDs |
+| `warroom` | War room, wall of dashboards, pizzas |
+| `garage` | Startup garage, CRT and beige tower |
+| `terrasse` | Parisian café terrace |
+| `amphi` | Lecture hall, blackboard of equations |
+| `workshop` | Watchmaker's workshop, wall of clocks |
+
+`just scenes` opens the scene viewer (`web/dist/scenes.html`), where you can browse every set: ↑/↓ change set, ←/→ change slide, 1/2/3 pick a shot.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `just build` | Build `web/dist/` (runs `npm ci` the first time) |
+| `just watch` | Rebuild on every change (reload the browser yourself) |
+| `just open` | Open the deck |
+| `just scenes` | Open the scene viewer |
+| `just shot N [screen\|desk\|room]` | Screenshot slide N into `web/shots/` |
+| `just scene NAME [screen\|desk\|room]` | Screenshot a set in the viewer |
+| `just check` | Report the slides whose content had to shrink or still overflows |
+| `just pdf [notes]` | PDF export into `web/pdf/`: one page per slide, or A4 pages with notes |
+
+Every recipe takes `slides=<folder>` to pick the slide folder (default `slides-demo`). Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
+
+Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `timers` drives rendering with `setTimeout` for headless captures, `advance=N` presses → N times after load, and `check` prints the fit report.
+
+## How it works
+
+- `web/build.mjs` reads the slide folder (front matter, Markdown, notes), and [esbuild](https://esbuild.github.io) bundles the slides and `web/src/` into classic scripts. Browsers block `fetch()` and ES modules under `file://`, so `web/dist/` works with no server.
+- `web/src/slides.js` turns Markdown into HTML with [marked](https://marked.js.org) and the components. `web/src/scene/screen.js` places it on the set's screen with three.js `CSS3DRenderer`.
+- `web/src/scene/sketch.js` draws the sets: unlit paper faces and jittered ink strokes. The jitter is seeded, so the drawing is the same every time. The sets are in `web/src/scenes/`, one module each, and use the props from `web/src/scene/props.js`.
+- `web/src/camera.js` and `web/src/transition.js` handle the camera shots and the redraw when the set changes.
+
+## Known limitations
+
+- The deck's interface (help panel, presenter window, scene viewer) is in French, and slide text gets French typography: narrow spaces before `; : ! ? %` when a space is typed before them, and curly apostrophes. English text without spaces before punctuation is unaffected, apart from the apostrophes.
+- The slide folder must be inside `web/`, and images are read from the root `assets/` folder.
+- Mermaid adds a few megabytes to the bundle.
+
+## License
+
+To be chosen.
