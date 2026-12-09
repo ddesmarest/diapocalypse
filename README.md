@@ -132,6 +132,23 @@ The presenter window (P) shows the notes, the next slide, the elapsed time (clic
 
 The state is kept in the URL, e.g. `index.html#s=12&shot=desk`, so a reload keeps your place and a link opens a precise slide.
 
+## Exporting to PDF
+
+`just pdf` builds the deck and prints it to PDF with headless Chrome, for handouts, for sharing, or as a backup if the projector computer cannot run the deck:
+
+```bash
+just pdf                        # web/pdf/deck.pdf: one 16:9 page per slide
+just pdf notes                  # web/pdf/deck-notes.pdf: A4 pages with speaker notes
+just slides=my-talk pdf notes   # the same for another slide folder
+```
+
+- **Without `notes`**, each slide fills a 1600×900 page.
+- **With `notes`**, each page is A4 portrait. The slide is at the top. Below it are the slide's title, its number, its planned `duration`, and its speaker notes. Long notes continue on the next page.
+
+The PDF is flat: there are no 3D sets, and every `:::key` and `:::ask` block is shown, as at the end of the slide. Mermaid diagrams are drawn before printing. The file goes to `web/pdf/`, which Git ignores. Each export overwrites the previous one of the same kind, whatever the slide folder. The export uses the page `web/dist/print.html`, which you can also open in a browser to preview it (add `#notes` to the URL for the notes version).
+
+You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `chromium-browser` on your `PATH`, or you can set `CHROME=/path/to/browser`.
+
 ## Sets
 
 | `scene:` | Set |
