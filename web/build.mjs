@@ -7,7 +7,7 @@
 // everything is bundled into one classic (non-module) script, slides included.
 
 import * as esbuild from 'esbuild';
-import { readFileSync, readdirSync, mkdirSync, copyFileSync, existsSync, rmSync, watch } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, copyFileSync, existsSync, rmSync, statSync, watch } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -134,7 +134,14 @@ if (WATCH) {
     timer = setTimeout(() => buildOnce(ctx).catch((e) => console.error(e.message)), 80);
     if (file) console.log(`changed: ${basename(file)}`);
   };
-  for (const p of ['src', SLIDES, 'index.html', 'scenes.html', 'print.html', 'style.css']) watch(join(ROOT, p), { recursive: true }, trigger);
+  // fs.watch({ recursive: true }) needs Node 20+ on Linux: watch every directory separately.
+  const watchTree = (path) => {
+    watch(path, (event, file) => trigger(event, file && join(path, file)));
+    if (statSync(path).isDirectory()) {
+      for (const e of readdirSync(path, { withFileTypes: true })) if (e.isDirectory()) watchTree(join(path, e.name));
+    }
+  };
+  for (const p of ['src', SLIDES, 'index.html', 'scenes.html', 'print.html', 'style.css']) watchTree(join(ROOT, p));
   console.log('watching for changes (Ctrl-C to stop)…');
 } else {
   await ctx.dispose();
