@@ -17,7 +17,7 @@ Diapocalypse turns a folder of Markdown files into a presentation shown on a com
 You need [Node.js](https://nodejs.org) (with npm) and [just](https://github.com/casey/just). Chrome or Chromium is only needed for screenshots and PDF export.
 
 ```bash
-git clone https://github.com/<you>/diapocalypse.git
+git clone https://github.com/ddesmarest/diapocalypse.git
 cd diapocalypse
 just build   # installs the npm dependencies on first run, then builds web/dist/
 just open    # opens web/dist/index.html in your browser
@@ -188,4 +188,4 @@ Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `time
 
 ## License
 
-To be chosen.
+[MIT](LICENSE) © 2026 David Desmarest. Built decks include the Source Serif 4 and Source Sans 3 fonts, under the SIL Open Font License 1.1.

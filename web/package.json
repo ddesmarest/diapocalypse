@@ -1,6 +1,7 @@
 {
   "name": "diapocalypse",
   "private": true,
+  "license": "MIT",
   "description": "Markdown slides presented on a computer screen inside hand-drawn 3D sets (static, works from file://)",
   "type": "module",
   "scripts": {
