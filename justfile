@@ -41,3 +41,64 @@ check: build
 # Export the deck to PDF in web/pdf/ (`just pdf`: slides only; `just pdf notes`: A4 pages with speaker notes)
 pdf notes="": build
     web/shot.sh pdf {{notes}}
+
+# Create a new slide set in web/NAME/ with starter slides (e.g. `just new my-talk "My talk"`)
+new name title="My presentation":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ "{{name}}" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "error: use letters, digits, '.', '_' or '-' for the folder name" >&2; exit 1; }
+    dir="web/{{name}}"
+    [[ ! -e "$dir" ]] || { echo "error: $dir already exists" >&2; exit 1; }
+    mkdir -p "$dir"
+    cat > "$dir/01-title.md" <<'MD'
+    ---
+    layout: title
+    kicker: ✏️ Event · Date
+    duration: 1
+    part: Introduction
+    scene: office
+    ---
+    # {{title}}
+
+    **✏️ A subtitle**
+
+    ✏️ Your name · Your role
+
+    Note:
+    ✏️ What to say while the title is on screen.
+    MD
+    cat > "$dir/02-section.md" <<'MD'
+    ---
+    layout: section
+    num: 1
+    duration: 0.5
+    ---
+    # ✏️ First part
+
+    Note:
+    A section slide sets the footer label for the slides that follow. Add `scene: <name>` to change the 3D set.
+    MD
+    cat > "$dir/03-first-slide.md" <<'MD'
+    ---
+    duration: 2
+    ---
+    # ✏️ A slide title
+
+    :::cards
+    ### ✏️ First idea
+    One or two sentences.
+    +++
+    ### ✏️ Second idea !
+    A highlighted card.
+    :::
+
+    :::key
+    ✏️ The message to remember, revealed by →.
+    :::
+
+    Note:
+    ✏️ Speaker notes, shown only in the presenter window (P).
+    MD
+    sed -i 's/^    //' "$dir"/*.md
+    echo "Created $dir/ with $(ls "$dir" | wc -l) slides."
+    echo "Next: just slides={{name}} build && just open    (or: just slides={{name}} watch)"

@@ -27,7 +27,16 @@ The demo deck in `web/slides-demo/` presents diapocalypse itself. Use it as a st
 
 ## Writing slides
 
-Create a folder in `web/`, for example `web/my-talk/`, and build it with `just slides=my-talk build` (or `SLIDES=my-talk just build`).
+Start a new slide set with `just new`:
+
+```bash
+just new my-talk "My talk"     # creates web/my-talk/ with three starter slides
+just slides=my-talk watch      # rebuilds on every save; open web/dist/index.html and reload
+```
+
+The starter slides (a title, a section and a content slide) are marked with `✏️` where you still have to write. The build lists those markers until none are left. Folder names can use letters, digits, `.`, `_` and `-`, and `just new` refuses a folder that already exists.
+
+You can also create the folder in `web/` by hand. Either way, build it with `just slides=my-talk build` (or `SLIDES=my-talk just build`). To skip `slides=` every time, `export SLIDES=my-talk` in your shell.
 
 ### One file per slide
 
@@ -150,6 +159,7 @@ The state is kept in the URL, e.g. `index.html#s=12&shot=desk`, so a reload keep
 
 | Command | What it does |
 |---|---|
+| `just new NAME ["Title"]` | Create the slide set `web/NAME/` with starter slides |
 | `just build` | Build `web/dist/` (runs `npm ci` the first time) |
 | `just watch` | Rebuild on every change (reload the browser yourself) |
 | `just open` | Open the deck |
@@ -159,7 +169,7 @@ The state is kept in the URL, e.g. `index.html#s=12&shot=desk`, so a reload keep
 | `just check` | Report the slides whose content had to shrink or still overflows |
 | `just pdf [notes]` | PDF export into `web/pdf/`: one page per slide, or A4 pages with notes |
 
-Every recipe takes `slides=<folder>` to pick the slide folder (default `slides-demo`). Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
+Every recipe that builds takes `slides=<folder>` to pick the slide folder (default `slides-demo`). Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
 
 Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `timers` drives rendering with `setTimeout` for headless captures, `advance=N` presses → N times after load, and `check` prints the fit report.
 
