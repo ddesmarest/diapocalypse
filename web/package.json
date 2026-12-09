@@ -1,0 +1,19 @@
+{
+  "name": "diapocalypse",
+  "private": true,
+  "license": "MIT",
+  "description": "Markdown slides presented on a computer screen inside hand-drawn 3D sets (static, works from file://)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "devDependencies": {
+    "@fontsource/source-sans-3": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "marked": "^18.4.0",
+    "mermaid": "^12.4.1",
+    "three": "^0.187.0"
+  }
+}

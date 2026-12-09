@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diapocalypse · The end of the world, as PowerPoint knows it</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- CSS3D layer (the slide on the monitor), under the WebGL canvas -->
+  <div id="css3d"></div>
+  <!-- WebGL layer (the sketched office); transparent where the monitor screen is -->
+  <canvas id="gl"></canvas>
+
+  <div id="hud" aria-live="polite"></div>
+  <aside id="help" hidden>
+    <h2>Commandes</h2>
+    <dl>
+      <dt>← →  ·  Page ↑/↓  ·  Espace</dt><dd>slide précédente / suivante ; → révèle d'abord les points clés un par un, ← les masque ; au changement de décor, un premier appui recule au bureau, le second change de décor</dd>
+      <dt>↓ / ↑</dt><dd>reculer / avancer vers le plan prédéfini suivant : écran → bureau → pièce (remet la caméra en place)</dd>
+      <dt>Molette</dt><dd>sur l'écran : reculer jusqu'au bureau ; ensuite : zoom libre</dd>
+      <dt>Souris (glisser)</dt><dd>hors de l'écran : tourner autour (gauche), déplacer (droit)</dd>
+      <dt>Début / Fin</dt><dd>première / dernière slide</dd>
+      <dt>P</dt><dd>notes orateur dans une fenêtre séparée (à placer sur un autre écran)</dd>
+      <dt>F</dt><dd>plein écran</dd>
+      <dt>H  ·  ?</dt><dd>cette aide</dd>
+    </dl>
+    <p class="help-link"><a href="scenes.html">Voir tous les décors →</a></p>
+  </aside>
+  <pre id="check" hidden></pre>
+
+  <script src="app.js"></script>
+</body>
+</html>

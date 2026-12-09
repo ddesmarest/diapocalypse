@@ -1,0 +1,424 @@
+/* ------------------------------------------------------------------
+   Fonts (copied from @fontsource by build.mjs)
+   ------------------------------------------------------------------ */
+@font-face { font-family: "Source Serif 4"; font-weight: 400; font-style: normal; src: url(fonts/source-serif-4-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 400; font-style: italic; src: url(fonts/source-serif-4-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 600; font-style: normal; src: url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 700; font-style: normal; src: url(fonts/source-serif-4-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-style: normal; src: url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-style: italic; src: url(fonts/source-sans-3-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; font-style: normal; src: url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 700; font-style: normal; src: url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2"); }
+
+/* ------------------------------------------------------------------
+   Palette (same values as the PALETTE block of presentation.tex;
+   mirrored in src/palette.js for the 3D scene)
+   ------------------------------------------------------------------ */
+:root {
+  --accent: #D8524A;
+  --accentlt: #F7CFC9;
+  --freeRed: #E2001A;
+  --beemoBlue: #1B8ED4;
+  --dark: #1B1A17;
+  --bg: #F6F4EF;
+  --sectionbg: #ECE3D6;
+  --panel: #ECEAE3;
+  --ink: #1C1B18;
+  --ink2: #3A382F;
+  --stone: #56524A;
+  --muted: #7A766C;
+  --rule: #DDD8CF;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+/* ------------------------------------------------------------------
+   Page: paper background, two stacked full-window layers
+   ------------------------------------------------------------------ */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background-color: var(--bg);
+  /* faint paper grain */
+  background-image:
+    radial-gradient(rgba(60, 50, 30, 0.035) 1px, transparent 1.2px),
+    radial-gradient(rgba(60, 50, 30, 0.025) 1px, transparent 1.2px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 5px;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+#css3d, #gl { position: fixed; inset: 0; width: 100%; height: 100%; }
+#gl { pointer-events: none; display: block; }
+/* free camera (desk/room shots): the scene can be grabbed with the mouse */
+#css3d.orbit { user-select: none; } /* cursor is set by OrbitControls (grab / grabbing) */
+
+/* ------------------------------------------------------------------
+   The slide. Authored at 1600x900; .slide-frame is SCALE times larger
+   and scales the slide up so the CSS3D layer rasterizes it sharply.
+   ------------------------------------------------------------------ */
+.slide-frame { width: 3200px; height: 1800px; overflow: hidden; background: var(--bg); }
+.slide {
+  position: relative;
+  width: 1600px; height: 900px;
+  transform: scale(2); transform-origin: 0 0;
+  box-sizing: border-box;
+  padding: 64px 96px 72px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  display: flex; flex-direction: column;
+  transition: opacity 160ms ease;
+}
+.slide.swapping { opacity: 0; }
+
+.slide h1 {
+  font-family: var(--serif); font-weight: 600;
+  font-size: 58px; line-height: 1.1; letter-spacing: -0.01em;
+  margin: 0 0 8px; color: var(--ink);
+}
+.slide h1 + .lede, .slide .lede { font-size: 28px; color: var(--stone); margin: 0 0 4px; }
+.slide .title-rule { width: 72px; height: 4px; background: var(--accent); border: 0; margin: 18px 0 28px; flex: none; }
+
+/* content area: font-size is reduced by fitSlide() when it overflows */
+.slide-content { flex: 1; min-height: 0; font-size: 30px; line-height: 1.35; color: var(--ink2); overflow: hidden; }
+.slide-content > :first-child { margin-top: 0; }
+.slide-content p { margin: 0 0 0.55em; }
+.slide-content h2 { font-family: var(--serif); font-weight: 600; font-size: 1.2em; color: var(--ink); margin: 0.4em 0 0.3em; }
+.slide-content h3 { font-family: var(--sans); font-weight: 700; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 0.35em; }
+.slide-content strong { color: var(--ink); font-weight: 700; }
+.slide-content em { font-style: italic; }
+.slide-content ul, .slide-content ol { margin: 0 0 0.5em; padding-left: 1.1em; }
+.slide-content li { margin: 0.18em 0; }
+.slide-content li::marker { color: var(--accent); }
+.slide-content ul ul { font-size: 0.88em; color: var(--stone); }
+.slide-content blockquote {
+  margin: 0.4em 0; padding: 0.1em 0 0.1em 0.8em;
+  border-left: 4px solid var(--accent);
+  font-family: var(--serif); font-style: italic; font-size: 1.1em; color: var(--ink);
+}
+.slide-content table { border-collapse: collapse; width: 100%; font-size: 0.9em; margin: 0.2em 0 0.6em; }
+.slide-content th, .slide-content td { border: 1.5px solid var(--rule); padding: 0.45em 0.6em; text-align: left; vertical-align: top; }
+.slide-content th { background: var(--panel); color: var(--ink); font-weight: 700; }
+.slide-content td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.slide-content img { max-width: 100%; max-height: 100%; }
+
+/* footer */
+.slide-footer {
+  position: absolute; left: 96px; right: 96px; bottom: 26px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 17px; color: var(--muted); letter-spacing: 0.02em;
+  border-top: 1px solid var(--rule); padding-top: 10px;
+}
+.slide-footer .part { text-transform: uppercase; letter-spacing: 0.1em; font-size: 15px; }
+.slide-footer .num { font-variant-numeric: tabular-nums; }
+
+/* ---- layout: title ---- */
+.layout-title { justify-content: center; padding-left: 128px; padding-right: 128px; }
+.layout-title h1 { font-size: 76px; max-width: 1200px; margin-bottom: 36px; }
+.layout-default .kicker { font-size: 17px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.layout-title .kicker { font-size: 20px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.layout-title .title-rule { margin: 14px 0 30px; }
+.layout-title .slide-content { flex: none; font-size: 30px; }
+.layout-title .slide-content p:has(img) { display: flex; gap: 22px; margin-top: 46px; }
+.layout-title .slide-content img { height: 64px; padding: 12px 18px; background: #fff; border: 1.5px solid var(--rule); border-radius: 10px; }
+.layout-title .slide-footer { display: none; }
+/* Project logo on the demo title slide: top-right corner, no partner-logo box. */
+.layout-title .slide-content p:has(img[alt="Diapocalypse"]) { position: absolute; top: 84px; right: 112px; margin: 0; }
+.layout-title .slide-content img[alt="Diapocalypse"] { height: 150px; padding: 0; background: none; border: 0; border-radius: 0; }
+
+/* ---- layout: section ---- */
+.layout-section { background: var(--sectionbg); justify-content: center; padding-left: 128px; }
+.layout-section .section-num { font-family: var(--serif); font-weight: 700; font-size: 150px; line-height: 1; color: var(--accent); margin-bottom: 18px; }
+.layout-section h1 { font-size: 80px; max-width: 1150px; }
+.layout-section .slide-content { flex: none; font-family: var(--serif); font-style: italic; font-size: 34px; color: var(--stone); max-width: 1100px; margin-top: 18px; }
+.layout-section .slide-footer { border-top-color: rgba(0,0,0,0.08); }
+
+/* ------------------------------------------------------------------
+   Components (:::name blocks). Sizes in em follow .slide-content.
+   ------------------------------------------------------------------ */
+.c-cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.2em; align-items: start; }
+.c-cols > div > :last-child { margin-bottom: 0; }
+
+.c-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.8em; align-items: stretch; margin-bottom: 0.6em; }
+.c-card { background: #fff; border: 1.5px solid var(--rule); border-radius: 12px; padding: 0.7em 0.85em; font-size: 0.86em; }
+.c-card > :last-child { margin-bottom: 0; }
+.c-card h3, .c-card h2 { margin-top: 0; }
+.c-card.hi { background: var(--accent); border-color: var(--accent); color: #fff; }
+.c-card.hi strong, .c-card.hi h2, .c-card.hi h3 { color: #fff; }
+.c-card.hi li::marker { color: #fff; }
+
+.c-bignum-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.2em; margin-bottom: 0.6em; }
+.c-bignum { border-top: 3px solid var(--accent); padding-top: 0.35em; }
+.c-bignum .value { font-family: var(--serif); font-weight: 700; font-size: 2.6em; line-height: 1.05; color: var(--accent); white-space: nowrap; }
+.c-bignum .caption { font-size: 0.82em; color: var(--stone); margin-top: 0.15em; }
+
+.c-key {
+  margin: 0.5em 0 0.6em; padding: 0.45em 0.8em;
+  border-left: 6px solid var(--accent); background: rgba(216, 82, 74, 0.07);
+  font-family: var(--serif); font-size: 1.05em; color: var(--ink);
+}
+.c-key, .c-ask { transition: opacity 350ms ease, transform 350ms ease; }
+.c-key.pending, .c-ask.pending { opacity: 0; transform: translateY(10px); }
+.c-key > :last-child, .c-ask > :last-child, .c-visual > :last-child { margin-bottom: 0; }
+
+.c-ask {
+  display: flex; gap: 0.6em; align-items: flex-start;
+  margin: 0.5em 0 0.6em; padding: 0.5em 0.8em;
+  border: 2px dashed var(--stone); border-radius: 12px; font-size: 0.92em;
+}
+.c-ask::before {
+  content: "?"; flex: none; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--ink); color: var(--bg); font-family: var(--serif); font-weight: 700;
+  display: grid; place-items: center;
+}
+
+.c-mermaid { display: flex; justify-content: center; margin: 0.4em 0 0.6em; }
+.c-mermaid svg { max-width: 100%; height: auto; }
+.c-mermaid pre { font-size: 0.6em; white-space: pre-wrap; color: var(--accent); }
+
+.c-story { background: #fff; border: 1.5px solid var(--rule); border-radius: 14px; padding: 0.6em 0.9em 0.5em; margin: 0.3em 0 0.6em; font-size: 0.88em; }
+.c-story .story-head { display: flex; align-items: baseline; gap: 0.6em; margin-bottom: 0.35em; }
+.c-story .story-tag { font-size: 0.68em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #fff; background: var(--ink); border-radius: 4px; padding: 0.15em 0.5em; white-space: nowrap; }
+.c-story .story-title { font-family: var(--serif); font-weight: 600; font-size: 1.12em; color: var(--ink); }
+.c-story ul { list-style: none; padding: 0; margin: 0; }
+.c-story li { margin: 0.12em 0; padding-left: 6.4em; }
+.c-story li > strong:first-child { display: inline-block; width: 8em; margin-left: -8em; color: var(--accent); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.08em; }
+.c-story > .story-body > :last-child { margin-bottom: 0; }
+
+.c-visual {
+  margin: 0.4em 0 0.6em; padding: 0.7em 0.9em;
+  border: 2px dashed var(--muted); border-radius: 12px; color: var(--stone);
+  font-size: 0.82em; background: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(0,0,0,0.025) 14px 16px);
+}
+.c-visual .label { display: block; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; color: var(--muted); margin-bottom: 0.15em; }
+
+.c-source { font-size: 0.58em; color: var(--muted); margin-top: 0.3em; }
+.c-source p { margin: 0; }
+
+/* timeline */
+.c-timeline { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0.4em 0 0.8em; position: relative; }
+.c-timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 2.05em; height: 3px; background: var(--ink); }
+.c-timeline .item { position: relative; padding: 0 0.4em; text-align: center; }
+.c-timeline .label { font-family: var(--serif); font-weight: 700; font-size: 0.95em; color: var(--ink); height: 1.6em; white-space: nowrap; }
+.c-timeline .dot { width: 0.9em; height: 0.9em; border-radius: 50%; background: var(--bg); border: 3px solid var(--ink); margin: 0.12em auto 0.45em; position: relative; box-sizing: border-box; }
+.c-timeline .item.hi .dot { background: var(--accent); border-color: var(--accent); }
+.c-timeline .item.hi .label { color: var(--accent); }
+.c-timeline .text { font-size: 0.74em; color: var(--stone); line-height: 1.25; }
+.c-timeline .t-head { display: block; color: var(--ink); margin-bottom: 0.15em; }
+.c-timeline .t-desc { display: block; }
+
+/* bars */
+.c-bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 0.45em 0.7em; align-items: center; margin: 0.4em 0 0.7em; }
+.c-bars .label { font-weight: 600; color: var(--ink); font-size: 0.9em; }
+.c-bars .track { height: 1.25em; background: var(--panel); border-radius: 4px; overflow: hidden; }
+.c-bars .fill { height: 100%; background: var(--stone); border-radius: 4px; }
+.c-bars .fill.hi { background: var(--accent); }
+.c-bars .val { font-family: var(--serif); font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* cycle */
+.c-cycle { position: relative; width: 15em; height: 11.5em; margin: 0.2em auto 0.5em; }
+.c-cycle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.c-cycle .step {
+  position: absolute; transform: translate(-50%, -50%);
+  background: #fff; border: 2px solid var(--ink); border-radius: 10px;
+  padding: 0.25em 0.6em; font-weight: 600; font-size: 0.78em; color: var(--ink); white-space: nowrap;
+}
+.c-cycle .step.hi { background: var(--accent); border-color: var(--accent); color: #fff; }
+.c-cycle .step .n { color: var(--accent); margin-right: 0.3em; font-family: var(--serif); }
+.c-cycle .step.hi .n { color: #fff; }
+.slide:has(.c-cycle.small) h1 { max-width: 1130px; }
+.c-cycle.small { position: absolute; right: 120px; top: 44px; width: 9.5em; height: 7em; font-size: 15px; margin: 0; opacity: 0.9; }
+
+/* ------------------------------------------------------------------
+   Overlays (outside the 3D scene)
+   ------------------------------------------------------------------ */
+#hud {
+  position: fixed; right: 18px; bottom: 14px; z-index: 5;
+  font: 600 14px/1 var(--sans); color: var(--stone);
+  background: rgba(246, 244, 239, 0.85); border: 1px solid var(--rule); border-radius: 999px;
+  padding: 7px 12px; opacity: 0; transition: opacity 400ms ease; pointer-events: none;
+}
+#hud.show { opacity: 1; }
+
+/* Presenter window (key P): an about:blank popup written by main.js */
+body.presenter {
+  display: flex; flex-direction: column; height: 100vh; box-sizing: border-box;
+  padding: 18px 26px 22px; gap: 14px; color: var(--ink2);
+}
+.presenter header {
+  display: flex; align-items: baseline; gap: 22px; flex: none;
+  font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.presenter #p-part { flex: 1; }
+.presenter #p-timer {
+  font: 700 34px/1 var(--sans); letter-spacing: 0.02em; color: var(--ink);
+  background: none; border: 0; padding: 0; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.presenter #p-reset {
+  align-self: center; font: 600 14px/1 var(--sans); letter-spacing: 0; text-transform: none;
+  color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 4px;
+  padding: 5px 9px; cursor: pointer;
+}
+.presenter #p-reset:hover { color: var(--ink); border-color: var(--ink); }
+.presenter #p-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.presenter #p-clock { font-size: 22px; font-variant-numeric: tabular-nums; }
+.presenter #p-plan { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.presenter #p-plan.late { color: var(--accent); font-weight: 700; }
+.presenter main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 26px; }
+.presenter section { overflow: auto; font-size: 25px; line-height: 1.45; padding-right: 8px; }
+.presenter h2 { font: 700 30px/1.2 var(--serif); color: var(--ink); margin: 0 0 12px; }
+.presenter #p-armed {
+  display: inline-block; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 18px; font-weight: 700;
+}
+.presenter #p-armed[hidden] { display: none; }
+.presenter #p-reveal {
+  display: inline-block; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px;
+  border: 1.5px solid var(--accent); color: var(--accent); font-size: 18px; font-weight: 700;
+}
+.presenter #p-reveal[hidden] { display: none; }
+.presenter #p-notes p { margin: 0.35em 0; }
+.presenter #p-notes ul { padding-left: 1.2em; margin: 0.3em 0; }
+.presenter #p-notes .empty { color: var(--muted); font-style: italic; }
+.presenter aside { min-width: 0; }
+.presenter .p-label { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.presenter #p-next-title { font: 600 20px/1.3 var(--serif); color: var(--ink); margin: 4px 0 10px; }
+.presenter #p-preview {
+  --k: 0.25; position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1.5px solid var(--ink); border-radius: 6px; background: var(--bg);
+}
+.presenter #p-preview[hidden] { display: none; }
+.presenter #p-preview .slide { transform: scale(var(--k)); position: absolute; left: 0; top: 0; }
+
+/* Presenter ruler: one tick per slide, grouped by part (buildToc in main.js) */
+.presenter #p-toc { flex: none; border-top: 1px solid var(--rule); padding-top: 10px; }
+.presenter #p-toc-read {
+  display: flex; align-items: baseline; gap: 12px; height: 26px; overflow: hidden;
+  font: 600 19px/1.3 var(--serif); color: var(--muted);
+}
+.presenter #p-toc-read .n { font: 700 16px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.presenter #p-toc-read .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.presenter #p-toc-read.pointing { color: var(--ink); }
+.presenter #p-toc-read.pointing .n { color: var(--accent); }
+.presenter #p-toc-rule { display: flex; gap: 14px; margin-top: 6px; }
+.presenter .p-seg { min-width: 64px; }
+.presenter .p-seg-name {
+  font: 600 13px/1.2 var(--sans); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px;
+}
+.presenter .p-ticks { position: relative; display: flex; }
+.presenter .p-ticks::after { /* the ruler's baseline */
+  content: ""; position: absolute; left: 0; right: 0; top: 30px; border-top: 1.5px solid var(--ink);
+  pointer-events: none;
+}
+.presenter .p-tick {
+  position: relative; flex: 1 1 0; min-width: 0; height: 48px; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--muted);
+}
+.presenter .p-tick::before { /* the stroke, standing on the baseline */
+  content: ""; position: absolute; left: 50%; bottom: 18px; width: 1.5px; height: 8px;
+  transform: translateX(-50%); background: currentColor;
+}
+.presenter .p-tick.five::before, .presenter .p-tick.section::before { height: 14px; }
+.presenter .p-tick.done { color: var(--ink); }
+.presenter .p-tick.five::after, .presenter .p-tick.current::after, .presenter .p-tick.target::after {
+  content: attr(data-n); position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted);
+}
+.presenter .p-tick:hover { color: var(--ink); }
+.presenter .p-tick:hover::before { height: 20px; }
+.presenter .p-tick.target::before { height: 20px; width: 2px; background: var(--ink); }
+.presenter .p-tick.target::after { color: var(--ink); font-weight: 700; z-index: 1; background: var(--bg); padding: 0 2px; }
+.presenter .p-tick.current::before { height: 24px; width: 3px; background: var(--accent); }
+.presenter .p-tick.current::after { color: var(--accent); font-weight: 700; z-index: 1; background: var(--bg); padding: 0 2px; }
+.presenter .p-tick i { /* ◆ set change */
+  position: absolute; left: 50%; top: 0; width: 6px; height: 6px;
+  transform: translateX(-50%) rotate(45deg); border: 1.5px solid var(--ink); background: var(--bg);
+}
+.presenter .p-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+
+#help {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 7;
+  background: rgba(250, 248, 243, 0.98); border: 1.5px solid var(--ink); border-radius: 10px;
+  box-shadow: 6px 6px 0 rgba(28, 27, 24, 0.12); padding: 18px 28px 20px; font-size: 17px;
+}
+#help h2 { font-family: var(--serif); margin: 0 0 10px; font-size: 24px; }
+#help dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 22px; margin: 0; }
+#help dt { font-weight: 700; color: var(--ink); }
+#help dd { margin: 0; color: var(--stone); }
+#help .help-link { margin: 14px 0 0; font-size: 15px; }
+#help .help-link a { color: var(--ink); }
+
+#check { position: fixed; inset: 0; z-index: 10; background: #fff; margin: 0; padding: 20px; overflow: auto; font-size: 13px; }
+
+/* ------------------------------------------------------------------
+   Scene viewer (scenes.html): list on the left, the scene on the right.
+   ------------------------------------------------------------------ */
+.viewer { --list-w: 340px; }
+.viewer #css3d, .viewer #gl { left: var(--list-w); width: calc(100% - var(--list-w)); }
+#scene-list {
+  position: fixed; left: 0; top: 0; bottom: 0; width: var(--list-w); box-sizing: border-box; z-index: 4;
+  display: flex; flex-direction: column; background: var(--paper, #FBFAF6); border-right: 1.5px solid var(--ink);
+  font-family: var(--sans); color: var(--ink);
+}
+#scene-list header { padding: 18px 20px 10px; border-bottom: 1px solid var(--rule); }
+#scene-list h1 { font: 700 26px/1.1 var(--serif); margin: 0 0 6px; }
+#scene-list header p, #scene-list footer p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--stone); }
+#scene-list ol { list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; flex: 1; }
+#scene-list li button {
+  all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 100%;
+  padding: 9px 20px 9px 17px; border-left: 3px solid transparent; cursor: pointer;
+}
+#scene-list li button:hover { background: rgba(28, 27, 24, 0.04); }
+#scene-list li.on button { border-left-color: var(--accent); background: rgba(28, 27, 24, 0.06); }
+#scene-list strong { font: 600 17px/1.2 var(--serif); }
+#scene-list .blurb { font-size: 13px; line-height: 1.35; color: var(--ink2); }
+#scene-list .meta { font-size: 12px; color: var(--stone); }
+#scene-list .used { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+#scene-list code { font-size: 12px; background: rgba(28, 27, 24, 0.06); padding: 0 4px; border-radius: 3px; }
+#scene-list footer { padding: 10px 20px 14px; border-top: 1px solid var(--rule); display: grid; gap: 6px; }
+#scene-list a { color: var(--ink); }
+#scene-list kbd { font: 600 11px var(--sans); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; background: #fff; }
+#viewer-bar {
+  position: fixed; left: calc(var(--list-w) + 18px); right: 18px; bottom: 14px; z-index: 5;
+  display: flex; align-items: center; gap: 12px; font: 600 14px/1 var(--sans); color: var(--stone); pointer-events: none;
+}
+#viewer-bar > * { pointer-events: auto; }
+#viewer-title { font: 700 20px/1 var(--serif); color: var(--ink); margin-right: auto; }
+#viewer-bar button {
+  font: 600 13px/1 var(--sans); color: var(--ink); background: rgba(250, 248, 243, 0.92);
+  border: 1px solid var(--ink); border-radius: 999px; padding: 7px 12px; cursor: pointer;
+}
+#viewer-bar button.on { background: var(--ink); color: var(--bg); }
+.viewer-shots { display: flex; gap: 4px; }
+#viewer-slide { background: rgba(246, 244, 239, 0.85); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; }
+
+/* ------------------------------------------------------------------------
+   PDF export (print.html, `just pdf [notes]`): the slides laid out flat.
+   ------------------------------------------------------------------------ */
+html:has(body.print), body.print { height: auto; overflow: visible; }
+body.print { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.print .slide { transform: none; transition: none; }
+.print .print-frame { overflow: hidden; background: var(--bg); }
+/* slides only: one 1600x900 page per slide */
+@page slides { size: 1600px 900px; margin: 0; }
+.print-slides .print-page { page: slides; width: 1600px; height: 900px; break-after: page; }
+.print-slides .print-frame { width: 1600px; height: 900px; }
+/* with notes: A4 portrait, slide on top (scaled), notes below; long notes flow on */
+@page notes { size: A4 portrait; margin: 14mm 14mm 16mm; }
+.print-notes .print-page { page: notes; break-before: page; width: 182mm; }
+.print-notes .print-page:first-child { break-before: auto; }
+.print-notes .print-frame { width: 1600px; height: 900px; zoom: 0.43; border: 2px solid var(--rule); }
+.print-notes-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin: 7mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+.print-title { font: 700 15pt/1.2 var(--serif); color: var(--ink); }
+.print-meta { font-size: 9.5pt; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.print-notebody { font: 10.5pt/1.45 var(--sans); color: var(--ink2); }
+.print-notebody p { margin: 0 0 0.6em; }
+.print-notebody ul, .print-notebody ol { margin: 0 0 0.6em; padding-left: 1.3em; }
+.print-notebody li { margin: 0.15em 0; }
+.print-notebody code { font-size: 0.92em; background: var(--panel); padding: 0 0.2em; border-radius: 2px; }
+.print-notebody .empty { color: var(--muted); font-style: italic; }

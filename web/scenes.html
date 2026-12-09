@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Décors : visualiseur</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="viewer">
+  <nav id="scene-list" aria-label="Décors">
+    <header>
+      <h1>Décors</h1>
+      <p>Pour utiliser un décor, ajoutez <code>scene: nom</code> dans le front matter d’une slide : il s’applique jusqu’au prochain <code>scene:</code>.</p>
+    </header>
+    <ol></ol>
+    <footer>
+      <p><kbd>↑</kbd> <kbd>↓</kbd> décor · <kbd>←</kbd> <kbd>→</kbd> slide · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> plan · <kbd>R</kbd> redessiner · souris : tourner, déplacer, zoomer</p>
+      <p><a href="index.html">← retour à la présentation</a></p>
+    </footer>
+  </nav>
+  <div id="css3d"></div>
+  <canvas id="gl"></canvas>
+  <div id="viewer-bar">
+    <span id="viewer-title"></span>
+    <span class="viewer-shots">
+      <button data-shot="screen" title="touche 1">Écran</button>
+      <button data-shot="desk" title="touche 2">Bureau</button>
+      <button data-shot="room" title="touche 3">Pièce</button>
+    </span>
+    <button id="viewer-redraw" title="touche R">Redessiner</button>
+    <span id="viewer-slide"></span>
+  </div>
+  <script src="viewer.js"></script>
+</body>
+</html>
