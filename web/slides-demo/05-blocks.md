@@ -22,7 +22,7 @@ Big figures with a caption, and bar charts.
 Dates and steps, with a highlighted milestone.
 +++
 ### Diagrams
-Mermaid source, drawn in the deck's colors.
+Mermaid source in the deck's colors, and terminal captures.
 :::
 
 Note:

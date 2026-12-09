@@ -38,6 +38,10 @@ shot slide shot="screen": build
 check: build
     web/shot.sh check
 
+# Capture a terminal program with its colors into assets/NAME.ans (e.g. `just term top 100 20 top`; needs tmux)
+term name cols rows +cmd:
+    web/term.sh {{name}} {{cols}} {{rows}} -- {{cmd}}
+
 # Export the deck to PDF in web/pdf/ (`just pdf`: slides only; `just pdf notes`: A4 pages with speaker notes)
 pdf notes="": build
     web/shot.sh pdf {{notes}}

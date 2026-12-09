@@ -101,6 +101,10 @@ body {
 .slide-content th { background: var(--panel); color: var(--ink); font-weight: 700; }
 .slide-content td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .slide-content img { max-width: 100%; max-height: 100%; }
+/* Code: inline and blocks (no bundled monospace font: system stack). */
+.slide-content code { font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 0.82em; background: var(--panel); color: var(--ink); padding: 0.05em 0.3em; border-radius: 3px; }
+.slide-content pre { margin: 0.2em 0 0.6em; padding: 0.55em 0.8em; background: var(--panel); border-left: 4px solid var(--accent); border-radius: 0 4px 4px 0; font-size: 0.8em; line-height: 1.4; white-space: pre; overflow: hidden; }
+.slide-content pre code { font-size: 1em; background: none; padding: 0; border-radius: 0; }
 
 /* footer */
 .slide-footer {
@@ -172,6 +176,21 @@ body {
   display: grid; place-items: center;
 }
 
+/* :::terminal: a dark window showing a terminal capture (ANSI colors → --ansi-N, softened to the deck palette).
+   The font size fits --cols columns to the 1408 px content width and --rows rows to about 16.5em of height;
+   in em, so fitSlide() can still shrink it. */
+.c-terminal {
+  --term-bg: #1C1B18; --term-fg: #ECEAE3;
+  --ansi-0: #1C1B18; --ansi-1: #D8524A; --ansi-2: #8DB07A; --ansi-3: #D9B26A; --ansi-4: #7E9CC0; --ansi-5: #B98AB5; --ansi-6: #79B2AE; --ansi-7: #DDD8CF;
+  --ansi-8: #7A766C; --ansi-9: #E9776F; --ansi-10: #A9C997; --ansi-11: #EBCB8B; --ansi-12: #9DB7D6; --ansi-13: #D0A6CC; --ansi-14: #97CBC6; --ansi-15: #FBFAF6;
+  font-size: min(calc(45em / (var(--cols) * 0.61)), calc(16.5em / (var(--rows) * 1.15 + 2.8))); margin: 0.2em 0 0.6em; background: var(--term-bg); border-radius: 0.6em; overflow: hidden;
+  box-shadow: 0 0.3em 1.2em rgba(28, 27, 24, 0.18);
+}
+.c-terminal .term-bar { display: flex; align-items: center; gap: 0.45em; padding: 0.45em 0.8em; background: #2E2C27; color: #B5B0A5; font-family: var(--sans); }
+.c-terminal .term-bar i { width: 0.75em; height: 0.75em; border-radius: 50%; background: #56524A; }
+.c-terminal .term-bar i:first-child { background: var(--accent); }
+.c-terminal .term-bar span { flex: 1; text-align: center; margin-right: 3.6em; }
+.slide-content .c-terminal pre.term { margin: 0; padding: 0.6em 0.8em; background: none; border: 0; border-radius: 0; font-size: 1em; line-height: 1.15; color: var(--term-fg); white-space: pre; overflow: hidden; }
 .c-mermaid { display: flex; justify-content: center; margin: 0.4em 0 0.6em; }
 .c-mermaid svg { max-width: 100%; height: auto; }
 .c-mermaid pre { font-size: 0.6em; white-space: pre-wrap; color: var(--accent); }

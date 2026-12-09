@@ -37,13 +37,24 @@ function parseFrontMatter(text) {
   return { meta, body: text.slice(m[0].length) };
 }
 
+// `:::terminal [title="…"] assets/NAME.ans` with an empty body: inline the capture
+// (text with ANSI colors, see term.sh), since the browser cannot read files under file://.
+function inlineTerminals(markdown, file) {
+  return markdown.replace(/^:::terminal([^\n]*?)\s+assets\/(\S+)[ \t]*\n:::[ \t]*$/gm, (all, args, name) => {
+    const src = join(ASSETS_DIR, decodeURIComponent(name));
+    if (!existsSync(src)) { console.warn(`warning: ${file}: missing terminal capture ${src}`); return all; }
+    const text = readFileSync(src, 'utf8').replace(/[ \t]+$/gm, '').replace(/\s+$/, '');
+    return `:::terminal${args}\n${text}\n:::`;
+  });
+}
+
 function loadSlides() {
   const files = readdirSync(SLIDES_DIR).filter((f) => f.endsWith('.md')).sort();
   return files.map((file) => {
     const { meta, body } = parseFrontMatter(readFileSync(join(SLIDES_DIR, file), 'utf8'));
     // Speaker notes start at a line that is exactly "Note:" (or "Notes:").
     const parts = body.split(/^Notes?:\s*$/m);
-    return { file, meta, markdown: parts[0].trim(), notes: (parts.slice(1).join('\n') || '').trim() };
+    return { file, meta, markdown: inlineTerminals(parts[0].trim(), file), notes: (parts.slice(1).join('\n') || '').trim() };
   });
 }
 
@@ -63,7 +74,7 @@ function copyAssets(slides) {
   mkdirSync(join(DIST, 'assets'), { recursive: true });
   const names = new Set();
   for (const s of slides) {
-    for (const m of s.markdown.matchAll(/assets\/([^)"'\s]+)/g)) names.add(decodeURIComponent(m[1]));
+    for (const m of s.markdown.matchAll(/[("']assets\/([^)"'\s]+)/g)) names.add(decodeURIComponent(m[1]));
   }
   for (const name of names) {
     const src = join(ASSETS_DIR, name);
