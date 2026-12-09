@@ -7,7 +7,7 @@
 //   :::
 //
 // Blocks may be nested. Components: cols, cards, bignum, key, ask, story, visual,
-// source, timeline, bars, cycle, mermaid (see the README section in CLAUDE.md).
+// source, timeline, bars, cycle, mermaid, terminal (see the README section in CLAUDE.md).
 
 import { Marked } from 'marked';
 
@@ -62,6 +62,65 @@ function cycleSvg(n) {
     <g fill="none" stroke="#1C1B18" stroke-width="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round">${paths}</g></svg>`;
 }
 
+// Terminal text with ANSI SGR color codes (from `tmux capture-pane -e`) → HTML spans.
+// The 16 base colors map to the --ansi-N variables of style.css; 256-color and
+// truecolor codes become inline colors. Other escape sequences are dropped.
+function xterm256(n) {
+  if (n < 16) return `var(--ansi-${n})`;
+  if (n >= 232) { const v = 8 + (n - 232) * 10; return `rgb(${v},${v},${v})`; }
+  const c = n - 16, k = (v) => (v ? 55 + v * 40 : 0);
+  return `rgb(${k(Math.floor(c / 36))},${k(Math.floor(c / 6) % 6)},${k(c % 6)})`;
+}
+export function ansiToHtml(text) {
+  let st = {};
+  let out = '';
+  const color = (codes, i, base) => { // 38;5;n or 38;2;r;g;b starting at codes[i]
+    if (codes[i + 1] === 5) return [xterm256(codes[i + 2]), i + 2];
+    if (codes[i + 1] === 2) return [`rgb(${codes[i + 2]},${codes[i + 3]},${codes[i + 4]})`, i + 4];
+    return [base, i];
+  };
+  const apply = (codes) => {
+    for (let i = 0; i < codes.length; i++) {
+      const c = codes[i];
+      if (c === 0) st = {};
+      else if (c === 1) st.bold = true;
+      else if (c === 2) st.dim = true;
+      else if (c === 3) st.italic = true;
+      else if (c === 4) st.under = true;
+      else if (c === 7) st.rev = true;
+      else if (c === 22) st.bold = st.dim = false;
+      else if (c === 23) st.italic = false;
+      else if (c === 24) st.under = false;
+      else if (c === 27) st.rev = false;
+      else if (c >= 30 && c <= 37) st.fg = `var(--ansi-${c - 30})`;
+      else if (c >= 90 && c <= 97) st.fg = `var(--ansi-${c - 90 + 8})`;
+      else if (c >= 40 && c <= 47) st.bg = `var(--ansi-${c - 40})`;
+      else if (c >= 100 && c <= 107) st.bg = `var(--ansi-${c - 100 + 8})`;
+      else if (c === 39) st.fg = undefined;
+      else if (c === 49) st.bg = undefined;
+      else if (c === 38) [st.fg, i] = color(codes, i, st.fg);
+      else if (c === 48) [st.bg, i] = color(codes, i, st.bg);
+    }
+  };
+  const span = (t) => {
+    if (!t) return;
+    let fg = st.fg, bg = st.bg;
+    if (st.rev) [fg, bg] = [bg || 'var(--term-bg)', fg || 'var(--term-fg)'];
+    const css = [fg && `color:${fg}`, bg && `background:${bg}`, st.bold && 'font-weight:700',
+      st.dim && 'opacity:.6', st.italic && 'font-style:italic', st.under && 'text-decoration:underline'].filter(Boolean);
+    out += css.length ? `<span style="${css.join(';')}">${esc(t)}</span>` : esc(t);
+  };
+  const re = /\x1b\[([0-9;]*)([A-Za-z])|\x1b[()][0-9A-Za-z]|\x1b./g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    span(text.slice(last, m.index));
+    last = re.lastIndex;
+    if (m[2] === 'm') apply(m[1] === '' ? [0] : m[1].split(';').map(Number));
+  }
+  span(text.slice(last));
+  return out;
+}
+
 const COMPONENTS = {
   cols: (body) => `<div class="c-cols">${splitParts(body).map((p) => `<div>${block(p)}</div>`).join('')}</div>`,
 
@@ -81,6 +140,18 @@ const COMPONENTS = {
     }).join('')}</div>`,
 
   key: (body) => `<div class="c-key">${block(body)}</div>`,
+
+  // Raw Mermaid source, drawn later by renderDiagrams() (src/diagrams.js).
+  // Terminal window: body = text with optional ANSI colors (build.mjs inlines
+  // `:::terminal assets/NAME.ans` captures). args: title="…" for the title bar.
+  terminal: (body, args) => {
+    const a = parseArgs(args);
+    const text = body.replace(/\s+$/, '');
+    const lines = text.split('\n');
+    const cols = Math.max(20, ...lines.map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').length));
+    return `<div class="c-terminal" style="--cols:${cols};--rows:${lines.length}"><div class="term-bar"><i></i><i></i><i></i>` +
+      `<span>${esc(a.title || '')}</span></div><pre class="term">${ansiToHtml(text)}</pre></div>`;
+  },
 
   // Raw Mermaid source, drawn later by renderDiagrams() (src/diagrams.js).
   mermaid: (body) => `<div class="c-mermaid" data-src="${esc(body)}"></div>`,

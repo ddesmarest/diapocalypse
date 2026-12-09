@@ -15,13 +15,13 @@ Diapocalypse turns a folder of Markdown files into a presentation shown on a com
 - **No server, no install to present.** The build is a static folder. Double-click `index.html`, even offline or from a USB stick.
 - **Sketched 3D sets.** Sixteen sets drawn like an architect's sketch with [three.js](https://threejs.org). They draw themselves stroke by stroke, and the camera flies between them when the set changes.
 - **Presenter window.** Speaker notes, a preview of the next slide, a timer against each slide's planned duration, and a ruler to jump to any slide.
-- **Components for common slide shapes:** cards, big numbers, bar charts, timelines, cycles, stories, key messages revealed one by one, and [Mermaid](https://mermaid.js.org) diagrams.
+- **Components for common slide shapes:** cards, big numbers, bar charts, timelines, cycles, stories, key messages revealed one by one, [Mermaid](https://mermaid.js.org) diagrams, and terminal captures with their colors.
 
 *Diapo* is French for slide.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) (with npm) and [just](https://github.com/casey/just). Chrome or Chromium is only needed for screenshots and PDF export.
+You need [Node.js](https://nodejs.org) (with npm) and [just](https://github.com/casey/just). Chrome or Chromium is only needed for screenshots and PDF export, and [tmux](https://github.com/tmux/tmux) only for terminal captures.
 
 ```bash
 git clone https://github.com/ddesmarest/diapocalypse.git
@@ -101,6 +101,7 @@ Components are container blocks, `:::name args` … `:::`. They can be nested, a
 | `:::source` | Small print: sources, footnotes |
 | `:::visual` | Placeholder for a drawing to come |
 | `:::mermaid` | Raw Mermaid source, drawn in the deck's colors |
+| `:::terminal [title="…"]` | A terminal window: text with optional ANSI colors, or `:::terminal assets/NAME.ans` with an empty body for a capture |
 
 Example:
 
@@ -118,6 +119,24 @@ Works from file://.
 - Today | Diapocalypse !
 :::
 ```
+
+### Terminal captures
+
+A terminal capture is kept as text with its colors, so it stays sharp on the 3D screen, at any zoom and in the PDF. `just term` runs a program in a hidden tmux terminal of the given size and saves its screen to `assets/NAME.ans`:
+
+```bash
+just term just-list 150 16 just --list --color always   # assets/just-list.ans
+KEYS="Escape" DELAY=3 just term htop 120 30 htop        # full-screen program: wait 3 s, press Escape, capture
+```
+
+Then show it in a slide. The build inlines the file, since nothing can be loaded under `file://`:
+
+```markdown
+:::terminal title="just --list" assets/just-list.ans
+:::
+```
+
+Commands that color only for a terminal still color here (the capture runs in a real one); others need a flag such as `--color=always`. `DELAY` (default 2 s) gives the program time to draw, and `KEYS` sends tmux key names, one by one, before the capture. The font size adapts to the longest line and the number of lines. You can also write the text between `:::terminal` and `:::` yourself.
 
 Slides are authored at 1600×900. When content overflows, it is scaled down (to 62% at most). `just check` lists the slides that had to shrink.
 
@@ -192,6 +211,7 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 | `just scene NAME [screen\|desk\|room]` | Screenshot a set in the viewer |
 | `just check` | Report the slides whose content had to shrink or still overflows |
 | `just pdf [notes]` | PDF export into `web/pdf/`: one page per slide, or A4 pages with notes |
+| `just term NAME COLS ROWS CMD…` | Capture a terminal program, with its colors, into `assets/NAME.ans` |
 
 Every recipe that builds takes `slides=<folder>` to pick the slide folder (default `slides-demo`). Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
 
