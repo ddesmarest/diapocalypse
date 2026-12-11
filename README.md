@@ -229,7 +229,7 @@ Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `time
 
 ## Known limitations
 
-- The deck's interface (help panel, presenter window, scene viewer) is in French, and slide text gets French typography: narrow spaces before `; : ! ? %` when a space is typed before them, and curly apostrophes. English text without spaces before punctuation is unaffected, apart from the apostrophes.
+- Slide text gets French typography: narrow spaces before `; : ! ? %` when a space is typed before them, and curly apostrophes. English text without spaces before punctuation is unaffected, apart from the apostrophes.
 - Mermaid adds a few megabytes to the bundle.
 
 ## License
