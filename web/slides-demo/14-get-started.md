@@ -5,8 +5,8 @@ duration: 1
 
 ```bash
 git clone <this repository> && cd diapocalypse
-just build      # npm ci on first run, then build web/dist/
-just open       # opens web/dist/index.html
+just build      # npm ci on first run, then build dist/slides-demo/
+just open       # opens dist/slides-demo/index.html
 ```
 
 :::key

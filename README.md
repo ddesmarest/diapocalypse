@@ -26,8 +26,8 @@ You need [Node.js](https://nodejs.org) (with npm) and [just](https://github.com/
 ```bash
 git clone https://github.com/ddesmarest/diapocalypse.git
 cd diapocalypse
-just build   # installs the npm dependencies on first run, then builds web/dist/
-just open    # opens web/dist/index.html in your browser
+just build   # installs the npm dependencies on first run, then builds dist/slides-demo/
+just open    # opens dist/slides-demo/index.html in your browser
 ```
 
 The demo deck in `web/slides-demo/` presents diapocalypse itself. Use it as a starting point.
@@ -38,12 +38,14 @@ Start a new slide set with `just new`:
 
 ```bash
 just new my-talk "My talk"     # creates web/my-talk/ with three starter slides
-just slides=my-talk watch      # rebuilds on every save; open web/dist/index.html and reload
+just slides=my-talk watch      # rebuilds on every save; open dist/my-talk/index.html and reload
 ```
 
 The starter slides (a title, a section and a content slide) are marked with `✏️` where you still have to write. The build lists those markers until none are left. Folder names can use letters, digits, `.`, `_` and `-`, and `just new` refuses a folder that already exists.
 
 You can also create the folder in `web/` by hand. Either way, build it with `just slides=my-talk build` (or `SLIDES=my-talk just build`). To skip `slides=` every time, `export SLIDES=my-talk` in your shell.
+
+The slide folder can also live outside this repository: `just slides=../my-talk build` (a path relative to where you run `just`, or an absolute path). Each slide set builds into its own folder, `dist/<folder name>/`, at the repository root.
 
 ### One file per slide
 
@@ -67,7 +69,7 @@ Everything after the `Note:` line is a speaker note, shown only in the presenter
 - The first `# heading` is the slide title.
 - A line containing only `Note:` (or `Notes:`) starts the speaker notes. Avoid such a line inside a code block.
 - The build lists every `✏️` marker it finds, so you can mark content still to write.
-- Images go in an `assets/` folder at the repository root and are referenced as `assets/<file>`. Percent-encode spaces in file names. The build copies the images the slides use.
+- Images go in an `assets/` folder, next to the slides or at the repository root, and are referenced as `assets/<file>`. The slide folder's own `assets/` is searched first. Percent-encode spaces in file names. The build copies the images the slides use.
 
 ### Front matter
 
@@ -163,15 +165,15 @@ The state is kept in the URL, e.g. `index.html#s=12&shot=desk`, so a reload keep
 `just pdf` builds the deck and prints it to PDF with headless Chrome, for handouts, for sharing, or as a backup if the projector computer cannot run the deck:
 
 ```bash
-just pdf                        # web/pdf/deck.pdf: one 16:9 page per slide
-just pdf notes                  # web/pdf/deck-notes.pdf: A4 pages with speaker notes
+just pdf                        # dist/pdf/slides-demo.pdf: one 16:9 page per slide
+just pdf notes                  # dist/pdf/slides-demo-notes.pdf: A4 pages with speaker notes
 just slides=my-talk pdf notes   # the same for another slide folder
 ```
 
 - **Without `notes`**, each slide fills a 1600×900 page.
 - **With `notes`**, each page is A4 portrait. The slide is at the top. Below it are the slide's title, its number, its planned `duration`, and its speaker notes. Long notes continue on the next page.
 
-The PDF is flat: there are no 3D sets, and every `:::key` and `:::ask` block is shown, as at the end of the slide. Mermaid diagrams are drawn before printing. The file goes to `web/pdf/`, which Git ignores. Each export overwrites the previous one of the same kind, whatever the slide folder. The export uses the page `web/dist/print.html`, which you can also open in a browser to preview it (add `#notes` to the URL for the notes version).
+The PDF is flat: there are no 3D sets, and every `:::key` and `:::ask` block is shown, as at the end of the slide. Mermaid diagrams are drawn before printing. The file goes to `dist/pdf/` (or `PDF_DIR`), which Git ignores, and is named after the slide folder: each export overwrites the previous one of the same kind for that folder. Don't name a slide folder `pdf`. The export uses the page `dist/<set>/print.html`, which you can also open in a browser to preview it (add `#notes` to the URL for the notes version).
 
 You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `chromium-browser` on your `PATH`, or you can set `CHROME=/path/to/browser`.
 
@@ -197,30 +199,30 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 | `workshop` | Watchmaker's workshop, wall of clocks |
 | `iss` | Space station lab module, floating tools and astronaut |
 
-`just scenes` opens the scene viewer (`web/dist/scenes.html`), where you can browse every set: ↑/↓ change set, ←/→ change slide, 1/2/3 pick a shot.
+`just scenes` opens the scene viewer (`dist/<set>/scenes.html`), where you can browse every set: ↑/↓ change set, ←/→ change slide, 1/2/3 pick a shot.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `just new NAME ["Title"]` | Create the slide set `web/NAME/` with starter slides |
-| `just build` | Build `web/dist/` (runs `npm ci` the first time) |
+| `just build` | Build `dist/<set>/` (runs `npm ci` the first time) |
 | `just watch` | Rebuild on every change (reload the browser yourself) |
 | `just open` | Open the deck |
 | `just scenes` | Open the scene viewer |
 | `just shot N [screen\|desk\|room]` | Screenshot slide N into `web/shots/` |
 | `just scene NAME [screen\|desk\|room]` | Screenshot a set in the viewer |
 | `just check` | Report the slides whose content had to shrink or still overflows |
-| `just pdf [notes]` | PDF export into `web/pdf/`: one page per slide, or A4 pages with notes |
+| `just pdf [notes]` | PDF export into `dist/pdf/`: one page per slide, or A4 pages with notes |
 | `just term NAME COLS ROWS CMD…` | Capture a terminal program, with its colors, into `assets/NAME.ans` |
 
-Every recipe that builds takes `slides=<folder>` to pick the slide folder (default `slides-demo`). Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
+Every recipe takes `slides=<folder>` to pick the slide folder (default `slides-demo`): a folder of `web/` or a path to any folder. Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
 
 Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `timers` drives rendering with `setTimeout` for headless captures, `advance=N` presses → N times after load, and `check` prints the fit report.
 
 ## How it works
 
-- `web/build.mjs` reads the slide folder (front matter, Markdown, notes), and [esbuild](https://esbuild.github.io) bundles the slides and `web/src/` into classic scripts. Browsers block `fetch()` and ES modules under `file://`, so `web/dist/` works with no server.
+- `web/build.mjs` reads the slide folder (front matter, Markdown, notes), and [esbuild](https://esbuild.github.io) bundles the slides and `web/src/` into classic scripts. Browsers block `fetch()` and ES modules under `file://`, so `dist/<set>/` works with no server.
 - `web/src/slides.js` turns Markdown into HTML with [marked](https://marked.js.org) and the components. `web/src/scene/screen.js` places it on the set's screen with three.js `CSS3DRenderer`.
 - `web/src/scene/sketch.js` draws the sets: unlit paper faces and jittered ink strokes. The jitter is seeded, so the drawing is the same every time. The sets are in `web/src/scenes/`, one module each, and use the props from `web/src/scene/props.js`.
 - `web/src/camera.js` and `web/src/transition.js` handle the camera shots and the redraw when the set changes.
@@ -228,7 +230,6 @@ Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `time
 ## Known limitations
 
 - The deck's interface (help panel, presenter window, scene viewer) is in French, and slide text gets French typography: narrow spaces before `; : ! ? %` when a space is typed before them, and curly apostrophes. English text without spaces before punctuation is unaffected, apart from the apostrophes.
-- The slide folder must be inside `web/`, and images are read from the root `assets/` folder.
 - Mermaid adds a few megabytes to the bundle.
 
 ## License

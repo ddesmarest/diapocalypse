@@ -1,10 +1,10 @@
 Available recipes:
-    build                            [34m#[39m [34mBuild the static web deck into web/dist/ (open dist/index.html directly, no server needed)[39m
+    build                            [34m#[39m [34mBuild the static web deck into dist/<set>/ (open its index.html directly, no server needed)[39m
     check                            [34m#[39m [34mReport which web slides had to shrink their content to fit[39m
     default
     new [36mname[39m [36mtitle[39m=[32m"My presentation"[39m [34m#[39m [34mCreate a new slide set in web/NAME/ with starter slides (e.g. [36m`just new my-talk "My talk"`[34m)[39m
     open                             [34m#[39m [34mOpen the built web deck in the default browser[39m
-    pdf [36mnotes[39m=[32m""[39m                     [34m#[39m [34mExport the deck to PDF in web/pdf/ ([36m`just pdf`[34m: slides only; [36m`just pdf notes`[34m: A4 pages with speaker notes)[39m
+    pdf [36mnotes[39m=[32m""[39m                     [34m#[39m [34mExport the deck to PDF in dist/pdf/ ([36m`just pdf`[34m: slides only; [36m`just pdf notes`[34m: A4 pages with speaker notes)[39m
     scene [36mname[39m [36mshot[39m=[32m"room"[39m           [34m#[39m [34mScreenshot a scene in the viewer (e.g. [36m`just scene chalet desk`[34m; shot = screen|desk|room)[39m
     scenes                           [34m#[39m [34mOpen the scene viewer (every 3D set, with a slide on its screen)[39m
     setup                            [34m#[39m [34mInstall the web deck's npm dependencies, if missing[39m
