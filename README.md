@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.png">
-    <img src="assets/logo-wordmark.png" alt="Diapocalypse" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="slides/demo/assets/logo-wordmark-dark.png">
+    <img src="slides/demo/assets/logo-wordmark.png" alt="Diapocalypse" width="480">
   </picture>
 </p>
 
@@ -69,7 +69,7 @@ Everything after the `Note:` line is a speaker note, shown only in the presenter
 - The first `# heading` is the slide title.
 - A line containing only `Note:` (or `Notes:`) starts the speaker notes. Avoid such a line inside a code block.
 - The build lists every `✏️` marker it finds, so you can mark content still to write.
-- Images go in an `assets/` folder, next to the slides or at the repository root, and are referenced as `assets/<file>`. The slide folder's own `assets/` is searched first. Percent-encode spaces in file names. The build copies the images the slides use.
+- Images go in the slide folder's own `assets/` folder (e.g. `slides/my-talk/assets/`) and are referenced as `assets/<file>`. Only that folder is searched: each slide set carries its own assets. Percent-encode spaces in file names. The build copies the images the slides use.
 
 ### Front matter
 
@@ -124,10 +124,10 @@ Works from file://.
 
 ### Terminal captures
 
-A terminal capture is kept as text with its colors, so it stays sharp on the 3D screen, at any zoom and in the PDF. `just term` runs a program in a hidden tmux terminal of the given size and saves its screen to `assets/NAME.ans`:
+A terminal capture is kept as text with its colors, so it stays sharp on the 3D screen, at any zoom and in the PDF. `just term` runs a program in a hidden tmux terminal of the given size and saves its screen to `assets/NAME.ans` in the slide folder (`slides=<folder>` picks it, as for the other recipes):
 
 ```bash
-just term just-list 150 16 just --list --color always   # assets/just-list.ans
+just term just-list 150 16 just --list --color always   # slides/demo/assets/just-list.ans
 KEYS="Escape" DELAY=3 just term htop 120 30 htop        # full-screen program: wait 3 s, press Escape, capture
 ```
 
@@ -214,7 +214,7 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 | `just scene NAME [screen\|desk\|room]` | Screenshot a set in the viewer |
 | `just check` | Report the slides whose content had to shrink or still overflows |
 | `just pdf [notes]` | PDF export into `dist/pdf/`: one page per slide, or A4 pages with notes |
-| `just term NAME COLS ROWS CMD…` | Capture a terminal program, with its colors, into `assets/NAME.ans` |
+| `just term NAME COLS ROWS CMD…` | Capture a terminal program, with its colors, into the set's `assets/NAME.ans` |
 
 Every recipe takes `slides=<folder>` to pick the slide folder (default `demo`): a folder of `slides/` or a path to any folder. Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
 

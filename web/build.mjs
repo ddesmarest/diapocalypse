@@ -22,8 +22,8 @@ const SLIDES_DIR = !/[\\/]/.test(SLIDES) && existsSync(join(REPO, 'slides', SLID
   : resolve(process.env.SLIDES_CWD || process.cwd(), SLIDES);
 if (!existsSync(SLIDES_DIR)) throw new Error(`slide folder not found: ${SLIDES_DIR}`);
 const NAME = process.env.NAME || basename(SLIDES_DIR);
-// `assets/<name>` in a slide: the set's own assets/ first, then the repo's.
-const ASSET_DIRS = [join(SLIDES_DIR, 'assets'), join(REPO, 'assets')];
+// `assets/<name>` in a slide: a file of the set's own assets/ folder.
+const ASSET_DIR = join(SLIDES_DIR, 'assets');
 const DIST = join(REPO, 'dist', NAME);
 const WATCH = process.argv.includes('--watch');
 
@@ -45,7 +45,8 @@ function parseFrontMatter(text) {
 }
 
 function findAsset(name) {
-  return ASSET_DIRS.map((d) => join(d, name)).find((p) => existsSync(p));
+  const path = join(ASSET_DIR, name);
+  return existsSync(path) ? path : undefined;
 }
 
 // `:::terminal [title="…"] assets/NAME.ans` with an empty body: inline the capture
@@ -53,7 +54,7 @@ function findAsset(name) {
 function inlineTerminals(markdown, file) {
   return markdown.replace(/^:::terminal([^\n]*?)\s+assets\/(\S+)[ \t]*\n:::[ \t]*$/gm, (all, args, name) => {
     const src = findAsset(decodeURIComponent(name));
-    if (!src) { console.warn(`warning: ${file}: missing terminal capture assets/${name} (in ${ASSET_DIRS.join(', ')})`); return all; }
+    if (!src) { console.warn(`warning: ${file}: missing terminal capture assets/${name} (in ${ASSET_DIR})`); return all; }
     const text = readFileSync(src, 'utf8').replace(/[ \t]+$/gm, '').replace(/\s+$/, '');
     return `:::terminal${args}\n${text}\n:::`;
   });
@@ -92,7 +93,7 @@ function copyAssets(slides) {
     if (src) {
       mkdirSync(dirname(join(DIST, 'assets', name)), { recursive: true });
       copyFileSync(src, join(DIST, 'assets', name));
-    } else console.warn(`warning: missing asset assets/${name} (in ${ASSET_DIRS.join(', ')})`);
+    } else console.warn(`warning: missing asset assets/${name} (in ${ASSET_DIR})`);
   }
 }
 
