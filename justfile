@@ -1,8 +1,8 @@
 # Diapocalypse — common commands.
 # Run `just` without arguments to list the recipes.
-# Slide set to build: a folder of web/ (`just slides=my-slides build`) or a path to any folder
+# Slide set to build: a folder of slides/ (`just slides=my-slides build`) or a path to any folder
 # (`just slides=../my-deck build`, read from where `just` is run). It builds into dist/<folder name>/.
-slides := env("SLIDES", "slides-demo")
+slides := env("SLIDES", "demo")
 dist := justfile_directory() / "dist" / file_name(slides)
 export SLIDES_CWD := invocation_directory()
 export DIST := dist
@@ -50,12 +50,12 @@ term name cols rows +cmd:
 pdf notes="": build
     SLIDES={{slides}} web/shot.sh pdf {{notes}}
 
-# Create a new slide set in web/NAME/ with starter slides (e.g. `just new my-talk "My talk"`)
+# Create a new slide set in slides/NAME/ with starter slides (e.g. `just new my-talk "My talk"`)
 new name title="My presentation":
     #!/usr/bin/env bash
     set -euo pipefail
     [[ "{{name}}" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "error: use letters, digits, '.', '_' or '-' for the folder name" >&2; exit 1; }
-    dir="web/{{name}}"
+    dir="slides/{{name}}"
     [[ ! -e "$dir" ]] || { echo "error: $dir already exists" >&2; exit 1; }
     mkdir -p "$dir"
     cat > "$dir/01-title.md" <<'MD'

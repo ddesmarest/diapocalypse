@@ -11,7 +11,7 @@ SIZE=${SIZE:-1600,900}
 FLAGS=(--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars
        --window-size="$SIZE" --virtual-time-budget=5000)
 # Built deck: DIST (set by the justfile), else ../dist/<slide folder name>.
-DIST=${DIST:-$PWD/../dist/$(basename "${SLIDES:-slides-demo}")}
+DIST=${DIST:-$PWD/../dist/$(basename "${SLIDES:-demo}")}
 URL="file://$DIST/index.html"
 if [[ "${1:-}" == "check" ]]; then
   "$CHROME" "${FLAGS[@]}" --dump-dom "$URL#check" 2>/dev/null \

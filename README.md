@@ -26,24 +26,24 @@ You need [Node.js](https://nodejs.org) (with npm) and [just](https://github.com/
 ```bash
 git clone https://github.com/ddesmarest/diapocalypse.git
 cd diapocalypse
-just build   # installs the npm dependencies on first run, then builds dist/slides-demo/
-just open    # opens dist/slides-demo/index.html in your browser
+just build   # installs the npm dependencies on first run, then builds dist/demo/
+just open    # opens dist/demo/index.html in your browser
 ```
 
-The demo deck in `web/slides-demo/` presents diapocalypse itself. Use it as a starting point.
+The demo deck in `slides/demo/` presents diapocalypse itself. Use it as a starting point.
 
 ## Writing slides
 
 Start a new slide set with `just new`:
 
 ```bash
-just new my-talk "My talk"     # creates web/my-talk/ with three starter slides
+just new my-talk "My talk"     # creates slides/my-talk/ with three starter slides
 just slides=my-talk watch      # rebuilds on every save; open dist/my-talk/index.html and reload
 ```
 
 The starter slides (a title, a section and a content slide) are marked with `✏️` where you still have to write. The build lists those markers until none are left. Folder names can use letters, digits, `.`, `_` and `-`, and `just new` refuses a folder that already exists.
 
-You can also create the folder in `web/` by hand. Either way, build it with `just slides=my-talk build` (or `SLIDES=my-talk just build`). To skip `slides=` every time, `export SLIDES=my-talk` in your shell.
+You can also create the folder in `slides/` by hand. Either way, build it with `just slides=my-talk build` (or `SLIDES=my-talk just build`). To skip `slides=` every time, `export SLIDES=my-talk` in your shell.
 
 The slide folder can also live outside this repository: `just slides=../my-talk build` (a path relative to where you run `just`, or an absolute path). Each slide set builds into its own folder, `dist/<folder name>/`, at the repository root.
 
@@ -165,8 +165,8 @@ The state is kept in the URL, e.g. `index.html#s=12&shot=desk`, so a reload keep
 `just pdf` builds the deck and prints it to PDF with headless Chrome, for handouts, for sharing, or as a backup if the projector computer cannot run the deck:
 
 ```bash
-just pdf                        # dist/pdf/slides-demo.pdf: one 16:9 page per slide
-just pdf notes                  # dist/pdf/slides-demo-notes.pdf: A4 pages with speaker notes
+just pdf                        # dist/pdf/demo.pdf: one 16:9 page per slide
+just pdf notes                  # dist/pdf/demo-notes.pdf: A4 pages with speaker notes
 just slides=my-talk pdf notes   # the same for another slide folder
 ```
 
@@ -205,7 +205,7 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 
 | Command | What it does |
 |---|---|
-| `just new NAME ["Title"]` | Create the slide set `web/NAME/` with starter slides |
+| `just new NAME ["Title"]` | Create the slide set `slides/NAME/` with starter slides |
 | `just build` | Build `dist/<set>/` (runs `npm ci` the first time) |
 | `just watch` | Rebuild on every change (reload the browser yourself) |
 | `just open` | Open the deck |
@@ -216,7 +216,7 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 | `just pdf [notes]` | PDF export into `dist/pdf/`: one page per slide, or A4 pages with notes |
 | `just term NAME COLS ROWS CMD…` | Capture a terminal program, with its colors, into `assets/NAME.ans` |
 
-Every recipe takes `slides=<folder>` to pick the slide folder (default `slides-demo`): a folder of `web/` or a path to any folder. Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
+Every recipe takes `slides=<folder>` to pick the slide folder (default `demo`): a folder of `slides/` or a path to any folder. Screenshots and PDFs use headless Chrome with software WebGL. Set `CHROME` to choose the browser and `SIZE` (default `1600,900`) for the window size.
 
 Debug parameters in the URL hash: `draw=0.4` freezes the drawing progress, `timers` drives rendering with `setTimeout` for headless captures, `advance=N` presses → N times after load, and `check` prints the fit report.
 

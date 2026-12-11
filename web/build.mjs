@@ -1,9 +1,9 @@
 // Build the static 3D deck into dist/.
 //
-//   node build.mjs           one-shot build of web/slides-demo (SLIDES=my-slides node build.mjs for another folder)
+//   node build.mjs           one-shot build of slides/demo (SLIDES=my-slides node build.mjs for another folder)
 //   node build.mjs --watch   rebuild on every change in src/, the slide folder, the HTML pages, style.css
 //
-// SLIDES is a folder of web/ (bare name) or a path to any folder, read from SLIDES_CWD (default: the
+// SLIDES is a folder of slides/ (bare name) or a path to any folder, read from SLIDES_CWD (default: the
 // current directory). The output goes to <repo>/dist/<NAME>/, NAME defaulting to the folder's name.
 // The output folder works when opened from file:// (double-click on dist/<NAME>/index.html):
 // everything is bundled into one classic (non-module) script, slides included.
@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const REPO = join(ROOT, '..');
-// Slide set to build: a folder of web/ (bare name), or a path to any folder.
-const SLIDES = process.env.SLIDES || 'slides-demo';
-const SLIDES_DIR = !/[\\/]/.test(SLIDES) && existsSync(join(ROOT, SLIDES))
-  ? join(ROOT, SLIDES)
+// Slide set to build: a folder of slides/ (bare name), or a path to any folder.
+const SLIDES = process.env.SLIDES || 'demo';
+const SLIDES_DIR = !/[\\/]/.test(SLIDES) && existsSync(join(REPO, 'slides', SLIDES))
+  ? join(REPO, 'slides', SLIDES)
   : resolve(process.env.SLIDES_CWD || process.cwd(), SLIDES);
 if (!existsSync(SLIDES_DIR)) throw new Error(`slide folder not found: ${SLIDES_DIR}`);
 const NAME = process.env.NAME || basename(SLIDES_DIR);

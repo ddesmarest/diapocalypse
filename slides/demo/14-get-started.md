@@ -5,12 +5,12 @@ duration: 1
 
 ```bash
 git clone <this repository> && cd diapocalypse
-just build      # npm ci on first run, then build dist/slides-demo/
-just open       # opens dist/slides-demo/index.html
+just build      # npm ci on first run, then build dist/demo/
+just open       # opens dist/demo/index.html
 ```
 
 :::key
-Write your own slides in a folder of `web/`, then `just slides=my-slides build`.
+Write your own slides in a folder of `slides/`, then `just slides=my-slides build`.
 :::
 
 :::source
