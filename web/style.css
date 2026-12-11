@@ -393,7 +393,6 @@ body.presenter {
 #scene-list strong { font: 600 17px/1.2 var(--serif); }
 #scene-list .blurb { font-size: 13px; line-height: 1.35; color: var(--ink2); }
 #scene-list .meta { font-size: 12px; color: var(--stone); }
-#scene-list .used { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 #scene-list code { font-size: 12px; background: rgba(28, 27, 24, 0.06); padding: 0 4px; border-radius: 3px; }
 #scene-list footer { padding: 10px 20px 14px; border-top: 1px solid var(--rule); display: grid; gap: 6px; }
 #scene-list a { color: var(--ink); }

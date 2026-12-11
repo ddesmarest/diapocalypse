@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import slides from 'virtual:slides';
 import { setLineResolution } from './scene/sketch.js';
 import { createScreen } from './scene/screen.js';
-import { SCENES, DEFAULT_SCENE, createSceneCache, sceneOfSlides } from './scenes/index.js';
+import { SCENES, DEFAULT_SCENE, createSceneCache } from './scenes/index.js';
 import { createCameraRig } from './camera.js';
 import { createTransitions } from './transition.js';
 import { renderSlide, fitSlide, frenchTypography } from './slides.js';
@@ -33,26 +33,12 @@ const transitions = createTransitions({ rig, screen, getScene, autoReturn: false
 rig.controls.addEventListener('end', () => updateHash());
 
 // ---------------------------------------------------------------- side list
-// Slides that use each scene in the deck, as ranges ("5–15, 36").
-const sceneOf = sceneOfSlides(slides);
-function usage(name) {
-  const ranges = [];
-  sceneOf.forEach((n, i) => {
-    if (n !== name) return;
-    const last = ranges[ranges.length - 1];
-    if (last && last[1] === i) last[1] = i + 1; else ranges.push([i + 1, i + 1]);
-  });
-  return ranges.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
-}
-
 const list = document.querySelector('#scene-list ol');
 list.innerHTML = names.map((n) => {
   const d = SCENES[n];
-  const used = usage(n);
   return `<li data-scene="${n}"><button>
     <strong>${d.title}</strong><span class="blurb">${d.blurb}</span>
     <span class="meta"><code>scene: ${n}</code> · ${d.computer}</span>
-    ${used ? `<span class="used">slides ${used}</span>` : ''}
   </button></li>`;
 }).join('');
 frenchTypography(list);
