@@ -1,6 +1,6 @@
 // Scene registry. A slide's scene is set with `scene: <name>` in its front matter
 // and carries over to the following slides. Scenes are built lazily, on first use
-// (16 sets built up front would cost seconds and a lot of GPU memory).
+// (17 sets built up front would cost seconds and a lot of GPU memory).
 
 import { build as office } from './office.js';
 import { build as openspace } from './openspace.js';
@@ -18,6 +18,7 @@ import { build as garage } from './garage.js';
 import { build as terrasse } from './terrasse.js';
 import { build as amphi } from './amphi.js';
 import { build as workshop } from './workshop.js';
+import { build as iss } from './iss.js';
 
 export const DEFAULT_SCENE = 'office';
 
@@ -38,6 +39,7 @@ export const SCENES = {
   garage: { build: garage, title: 'Garage de startup', computer: 'tour beige et écran cathodique', blurb: 'Établi, cartons, vélo, post-it corail, ampoule qui se balance.' },
   terrasse: { build: terrasse, title: 'Terrasse parisienne', computer: 'portable sur un guéridon', blurb: 'Façade haussmannienne, store corail, chaises bistrot, colonne Morris, passants.' },
   amphi: { build: amphi, title: 'Amphithéâtre', computer: 'portable sur un gradin', blurb: 'Gradins, tableau noir couvert d’équations, pupitre, grandes fenêtres.' },
+  iss: { build: iss, title: 'Station spatiale internationale', computer: 'portable sur un bras de fixation', blurb: 'Module laboratoire en apesanteur : racks, mains courantes, outils et astronaute qui flottent, la Terre derrière.' },
   workshop: { build: workshop, title: 'Atelier d’horloger', computer: 'écran sur l’établi', blurb: 'Établi, loupe, engrenages, mur d’horloges à l’heure, balancier d’une comtoise.' },
 };
 

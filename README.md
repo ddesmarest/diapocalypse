@@ -13,7 +13,7 @@ Diapocalypse turns a folder of Markdown files into a presentation shown on a com
 
 - **Slides are text.** One Markdown file per slide, versioned in Git, with readable diffs.
 - **No server, no install to present.** The build is a static folder. Double-click `index.html`, even offline or from a USB stick.
-- **Sketched 3D sets.** Sixteen sets drawn like an architect's sketch with [three.js](https://threejs.org). They draw themselves stroke by stroke, and the camera flies between them when the set changes.
+- **Sketched 3D sets.** Seventeen sets drawn like an architect's sketch with [three.js](https://threejs.org). They draw themselves stroke by stroke, and the camera flies between them when the set changes.
 - **Presenter window.** Speaker notes, a preview of the next slide, a timer against each slide's planned duration, and a ruler to jump to any slide.
 - **Components for common slide shapes:** cards, big numbers, bar charts, timelines, cycles, stories, key messages revealed one by one, [Mermaid](https://mermaid.js.org) diagrams, and terminal captures with their colors.
 
@@ -195,6 +195,7 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 | `terrasse` | Parisian café terrace |
 | `amphi` | Lecture hall, blackboard of equations |
 | `workshop` | Watchmaker's workshop, wall of clocks |
+| `iss` | Space station lab module, floating tools and astronaut |
 
 `just scenes` opens the scene viewer (`web/dist/scenes.html`), where you can browse every set: ↑/↓ change set, ←/→ change slide, 1/2/3 pick a shot.
 
