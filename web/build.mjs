@@ -1,23 +1,30 @@
 // Build the static 3D deck into dist/.
 //
-//   node build.mjs           one-shot build of web/slides-demo (SLIDES=my-slides node build.mjs for another folder of web/)
+//   node build.mjs           one-shot build of slides/demo (SLIDES=my-slides node build.mjs for another folder)
 //   node build.mjs --watch   rebuild on every change in src/, the slide folder, the HTML pages, style.css
 //
-// The output folder works when opened from file:// (double-click on dist/index.html):
+// SLIDES is a folder of slides/ (bare name) or a path to any folder, read from SLIDES_CWD (default: the
+// current directory). The output goes to <repo>/dist/<NAME>/, NAME defaulting to the folder's name.
+// The output folder works when opened from file:// (double-click on dist/<NAME>/index.html):
 // everything is bundled into one classic (non-module) script, slides included.
 
 import * as esbuild from 'esbuild';
 import { readFileSync, readdirSync, mkdirSync, copyFileSync, existsSync, rmSync, statSync, watch } from 'node:fs';
-import { join, dirname, basename } from 'node:path';
+import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-// Slide set to build: a folder of web/ given by the SLIDES environment variable.
-const SLIDES = process.env.SLIDES || 'slides-demo';
-const SLIDES_DIR = join(ROOT, SLIDES);
+const REPO = join(ROOT, '..');
+// Slide set to build: a folder of slides/ (bare name), or a path to any folder.
+const SLIDES = process.env.SLIDES || 'demo';
+const SLIDES_DIR = !/[\\/]/.test(SLIDES) && existsSync(join(REPO, 'slides', SLIDES))
+  ? join(REPO, 'slides', SLIDES)
+  : resolve(process.env.SLIDES_CWD || process.cwd(), SLIDES);
 if (!existsSync(SLIDES_DIR)) throw new Error(`slide folder not found: ${SLIDES_DIR}`);
-const ASSETS_DIR = join(ROOT, '..', 'assets');
-const DIST = join(ROOT, 'dist');
+const NAME = process.env.NAME || basename(SLIDES_DIR);
+// `assets/<name>` in a slide: a file of the set's own assets/ folder.
+const ASSET_DIR = join(SLIDES_DIR, 'assets');
+const DIST = join(REPO, 'dist', NAME);
 const WATCH = process.argv.includes('--watch');
 
 const FONTS = [
@@ -37,12 +44,17 @@ function parseFrontMatter(text) {
   return { meta, body: text.slice(m[0].length) };
 }
 
+function findAsset(name) {
+  const path = join(ASSET_DIR, name);
+  return existsSync(path) ? path : undefined;
+}
+
 // `:::terminal [title="…"] assets/NAME.ans` with an empty body: inline the capture
 // (text with ANSI colors, see term.sh), since the browser cannot read files under file://.
 function inlineTerminals(markdown, file) {
   return markdown.replace(/^:::terminal([^\n]*?)\s+assets\/(\S+)[ \t]*\n:::[ \t]*$/gm, (all, args, name) => {
-    const src = join(ASSETS_DIR, decodeURIComponent(name));
-    if (!existsSync(src)) { console.warn(`warning: ${file}: missing terminal capture ${src}`); return all; }
+    const src = findAsset(decodeURIComponent(name));
+    if (!src) { console.warn(`warning: ${file}: missing terminal capture assets/${name} (in ${ASSET_DIR})`); return all; }
     const text = readFileSync(src, 'utf8').replace(/[ \t]+$/gm, '').replace(/\s+$/, '');
     return `:::terminal${args}\n${text}\n:::`;
   });
@@ -77,9 +89,11 @@ function copyAssets(slides) {
     for (const m of s.markdown.matchAll(/[("']assets\/([^)"'\s]+)/g)) names.add(decodeURIComponent(m[1]));
   }
   for (const name of names) {
-    const src = join(ASSETS_DIR, name);
-    if (existsSync(src)) copyFileSync(src, join(DIST, 'assets', name));
-    else console.warn(`warning: missing asset ${src}`);
+    const src = findAsset(name);
+    if (src) {
+      mkdirSync(dirname(join(DIST, 'assets', name)), { recursive: true });
+      copyFileSync(src, join(DIST, 'assets', name));
+    } else console.warn(`warning: missing asset assets/${name} (in ${ASSET_DIR})`);
   }
 }
 
@@ -116,7 +130,7 @@ async function buildOnce(ctx) {
   copyStatic();
   copyAssets(slides);
   await ctx.rebuild();
-  console.log(`built dist/ (${slides.length} slides from ${SLIDES}/)`);
+  console.log(`built dist/${NAME}/ (${slides.length} slides from ${SLIDES_DIR})`);
   reportTodos(slides);
 }
 
@@ -152,7 +166,8 @@ if (WATCH) {
       for (const e of readdirSync(path, { withFileTypes: true })) if (e.isDirectory()) watchTree(join(path, e.name));
     }
   };
-  for (const p of ['src', SLIDES, 'index.html', 'scenes.html', 'print.html', 'style.css']) watchTree(join(ROOT, p));
+  for (const p of ['src', 'index.html', 'scenes.html', 'print.html', 'style.css']) watchTree(join(ROOT, p));
+  watchTree(SLIDES_DIR);
   console.log('watching for changes (Ctrl-C to stop)…');
 } else {
   await ctx.dispose();

@@ -148,7 +148,7 @@ function step(dir) {
     armed = i;
     setShot('desk');
     renderPresenter();
-    showHud(dir > 0 ? 'décor suivant : →' : 'décor précédent : ←');
+    showHud(dir > 0 ? 'next set: →' : 'previous set: ←');
     return;
   }
   go(i);
@@ -209,20 +209,20 @@ const PREVIEW_W = 1600; // the slide's authored width
 function openPresenter() {
   if (presenter && !presenter.closed) { presenter.focus(); return; }
   presenter = window.open('', 'notes-presenter', 'popup,width=1000,height=720');
-  if (!presenter) { showHud('Fenêtre bloquée : autorisez les popups'); return; }
+  if (!presenter) { showHud('Window blocked: allow pop-ups'); return; }
   const doc = presenter.document;
   if (!doc.getElementById('p-toc')) {
     const css = new URL('style.css', location.href).href;
     doc.open();
-    doc.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${location.href}">
+    doc.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="${location.href}">
 <title>Notes · ${document.title}</title><link rel="stylesheet" href="${css}"></head>
 <body class="presenter">
-<header><span id="p-pos"></span><span id="p-part"></span><button id="p-timer" title="Remettre à zéro"></button><button id="p-reset" type="button" title="Remettre le chrono à zéro" aria-label="Remettre le chrono à zéro">↺ Zéro</button><span id="p-plan" title="Durée prévue · temps du chrono visé en arrivant sur la slide"></span><span id="p-clock"></span></header>
+<header><span id="p-pos"></span><span id="p-part"></span><button id="p-timer" title="Reset"></button><button id="p-reset" type="button" title="Reset the timer" aria-label="Reset the timer">↺ Reset</button><span id="p-plan" title="Planned duration · target timer value on reaching the slide"></span><span id="p-clock"></span></header>
 <main>
-  <section><h2 id="p-title"></h2><div id="p-armed" hidden>→ le prochain appui change de décor</div><div id="p-reveal" hidden></div><div id="p-notes"></div></section>
-  <aside><div class="p-label">Suivante</div><div id="p-next-title"></div><div id="p-preview"><div class="slide" id="p-slide"></div></div></aside>
+  <section><h2 id="p-title"></h2><div id="p-armed" hidden>→ the next press changes the set</div><div id="p-reveal" hidden></div><div id="p-notes"></div></section>
+  <aside><div class="p-label">Next</div><div id="p-next-title"></div><div id="p-preview"><div class="slide" id="p-slide"></div></div></aside>
 </main>
-<nav id="p-toc" aria-label="Aller à une slide"><div id="p-toc-read"></div><div id="p-toc-rule"></div></nav>
+<nav id="p-toc" aria-label="Go to a slide"><div id="p-toc-read"></div><div id="p-toc-rule"></div></nav>
 </body></html>`);
     doc.close();
     presenterStart = performance.now();
@@ -265,20 +265,20 @@ function renderPresenter() {
   doc.getElementById('p-pos').textContent = `${index + 1} / ${slides.length}`;
   doc.getElementById('p-part').textContent = parts[index];
   const target = Math.round(planStart[index] * 60);
-  doc.getElementById('p-plan').textContent = duration[index] ? `⏱ ${fmtMin(duration[index])} · cible ${pad(Math.floor(target / 60))}:${pad(target % 60)}` : '';
+  doc.getElementById('p-plan').textContent = duration[index] ? `⏱ ${fmtMin(duration[index])} · target ${pad(Math.floor(target / 60))}:${pad(target % 60)}` : '';
   doc.getElementById('p-title').textContent = slideTitle(s);
   doc.getElementById('p-armed').hidden = armed === null;
   const pr = doc.getElementById('p-reveal');
   if (pr) {
     pr.hidden = revealed >= keyCount[index];
     const nextEl = screen.slide.querySelectorAll(REVEAL)[revealed];
-    const what = nextEl?.classList.contains('c-ask') ? 'la question' : 'le point clé';
-    pr.textContent = `→ révèle ${what} (${revealed + 1} / ${keyCount[index]})`;
+    const what = nextEl?.classList.contains('c-ask') ? 'the question' : 'the key point';
+    pr.textContent = `→ reveals ${what} (${revealed + 1} / ${keyCount[index]})`;
   }
   const notes = doc.getElementById('p-notes');
-  notes.innerHTML = s.notes ? renderNotes(s.notes) : '<p class="empty">Pas de notes pour cette slide.</p>';
+  notes.innerHTML = s.notes ? renderNotes(s.notes) : '<p class="empty">No notes for this slide.</p>';
   frenchTypography(notes);
-  doc.getElementById('p-next-title').textContent = next ? slideTitle(next) : 'Fin';
+  doc.getElementById('p-next-title').textContent = next ? slideTitle(next) : 'End';
   for (const id of ['p-part', 'p-title', 'p-next-title']) frenchTypography(doc.getElementById(id));
   const slide = doc.getElementById('p-slide');
   doc.getElementById('p-preview').hidden = !next;
@@ -359,12 +359,12 @@ function renderToc() {
   });
   let n, title, lead = '';
   if (tocTyped) {
-    lead = 'Aller à ';
+    lead = 'Go to ';
     n = tocTyped;
-    title = target >= 0 ? slideTitle(slides[target]) : `pas de slide ${tocTyped}`;
+    title = target >= 0 ? slideTitle(slides[target]) : `no slide ${tocTyped}`;
   } else {
     const i = tocHover >= 0 ? tocHover : index;
-    if (i !== index) lead = 'Aller à ';
+    if (i !== index) lead = 'Go to ';
     n = i + 1;
     title = slideTitle(slides[i]);
   }

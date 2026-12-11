@@ -1,10 +1,9 @@
 # Personal Claude Code settings
 .claude/settings.local.json
 
-# npm dependencies, screenshots and PDF exports
+# npm dependencies and screenshots
 web/node_modules/
 web/shots/
-web/pdf/
 
-# Build output (run `just build`)
-web/dist/
+# Build output and PDF exports (run `just build`, `just pdf`)
+/dist/

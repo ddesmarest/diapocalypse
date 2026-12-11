@@ -24,23 +24,23 @@ export const DEFAULT_SCENE = 'office';
 
 // name → { build, title, blurb, computer } (titles and blurbs are shown in scenes.html)
 export const SCENES = {
-  office: { build: office, title: 'Bureau', computer: 'écran de bureau', blurb: 'Un petit bureau : table, lampe, étagère, fenêtre et mug en verre.' },
-  openspace: { build: openspace, title: 'Open space', computer: 'tour et écran', blurb: 'Rangées de cubicles, horloge murale à l’heure réelle, collègues.' },
-  cafe: { build: cafe, title: 'Café new-yorkais', computer: 'portable', blurb: 'Mur de briques, comptoir et espresso, vitrine sur une rue de brownstones.' },
-  airport: { build: airport, title: 'Hall d’aéroport', computer: 'portable sur les genoux', blurb: 'Façade vitrée, sièges, tableau des départs, avions qui atterrissent.' },
-  van: { build: van, title: 'Van aménagé', computer: 'portable sur une tablette', blurb: 'Van au bord d’un lac de montagne, porte ouverte, feu de camp, rideau corail.' },
-  train: { build: train, title: 'Train à grande vitesse', computer: 'portable sur la tablette', blurb: 'Un carré côté fenêtre ; le paysage défile, les collines restent.' },
-  sailboat: { build: sailboat, title: 'Carré de voilier', computer: 'portable sur la table à cartes', blurb: 'Table à cartes, hublots, banquette, lampe-tempête qui se balance.' },
-  library: { build: library, title: 'Bibliothèque', computer: 'portable sur une table de lecture', blurb: 'Rayonnages jusqu’au plafond, galerie, échelle qui glisse, lampes de banquier.' },
-  chalet: { build: chalet, title: 'Chalet de montagne', computer: 'portable sur la table basse', blurb: 'Cheminée qui flambe, canapé et plaid corail, neige qui tombe derrière la baie.' },
-  studio: { build: studio, title: 'Agence d’architecture', computer: 'portable sur la grande table', blurb: 'Planche à dessin, maquettes ; dehors, un chantier et une grue qui tourne.' },
-  datacenter: { build: datacenter, title: 'Data center', computer: 'écran sur un chariot de console', blurb: 'Allées de baies, faux plancher, LED qui clignotent, une baie en alarme.' },
-  warroom: { build: warroom, title: 'Salle de crise', computer: 'portable au bout de la table', blurb: 'Mur d’écrans de supervision, courbe d’incident, pizzas, tableau blanc.' },
-  garage: { build: garage, title: 'Garage de startup', computer: 'tour beige et écran cathodique', blurb: 'Établi, cartons, vélo, post-it corail, ampoule qui se balance.' },
-  terrasse: { build: terrasse, title: 'Terrasse parisienne', computer: 'portable sur un guéridon', blurb: 'Façade haussmannienne, store corail, chaises bistrot, colonne Morris, passants.' },
-  amphi: { build: amphi, title: 'Amphithéâtre', computer: 'portable sur un gradin', blurb: 'Gradins, tableau noir couvert d’équations, pupitre, grandes fenêtres.' },
-  iss: { build: iss, title: 'Station spatiale internationale', computer: 'portable sur un bras de fixation', blurb: 'Module laboratoire en apesanteur : racks, mains courantes, outils et astronaute qui flottent, la Terre derrière.' },
-  workshop: { build: workshop, title: 'Atelier d’horloger', computer: 'écran sur l’établi', blurb: 'Établi, loupe, engrenages, mur d’horloges à l’heure, balancier d’une comtoise.' },
+  office: { build: office, title: 'Office', computer: 'desk monitor', blurb: 'A small office: desk, lamp, shelf, window and a glass mug.' },
+  openspace: { build: openspace, title: 'Open space', computer: 'tower and monitor', blurb: 'Rows of cubicles, a wall clock showing the real time, colleagues.' },
+  cafe: { build: cafe, title: 'New York café', computer: 'laptop', blurb: 'Brick wall, espresso counter, a shop window on a street of brownstones.' },
+  airport: { build: airport, title: 'Airport hall', computer: 'laptop on the lap', blurb: 'Glass façade, seats, departures board, landing planes.' },
+  van: { build: van, title: 'Camper van', computer: 'laptop on a fold-out table', blurb: 'A van by a mountain lake, side door open, campfire, coral curtain.' },
+  train: { build: train, title: 'High-speed train', computer: 'laptop on the tray table', blurb: 'A window seat; the landscape rushes past, the hills stay put.' },
+  sailboat: { build: sailboat, title: 'Sailboat cabin', computer: 'laptop on the chart table', blurb: 'Chart table, portholes, settee, a swinging storm lantern.' },
+  library: { build: library, title: 'Library', computer: 'laptop on a reading table', blurb: 'Floor-to-ceiling shelves, a gallery, a sliding ladder, banker’s lamps.' },
+  chalet: { build: chalet, title: 'Mountain chalet', computer: 'laptop on the coffee table', blurb: 'A blazing fireplace, sofa and coral throw, snow falling behind the picture window.' },
+  studio: { build: studio, title: 'Architecture studio', computer: 'laptop on the big table', blurb: 'Drafting board, scale models; outside, a building site and a turning crane.' },
+  datacenter: { build: datacenter, title: 'Data center', computer: 'monitor on a console cart', blurb: 'Aisles of racks, raised floor, blinking LEDs, one rack in alarm.' },
+  warroom: { build: warroom, title: 'War room', computer: 'laptop at the end of the table', blurb: 'A wall of monitoring screens, an incident graph, pizzas, a whiteboard.' },
+  garage: { build: garage, title: 'Startup garage', computer: 'beige tower and CRT monitor', blurb: 'Workbench, cardboard boxes, a bike, coral sticky notes, a swinging light bulb.' },
+  terrasse: { build: terrasse, title: 'Parisian café terrace', computer: 'laptop on a bistro table', blurb: 'Haussmann façade, coral awning, bistro chairs, a Morris column, passers-by.' },
+  amphi: { build: amphi, title: 'Lecture hall', computer: 'laptop on a tier', blurb: 'Tiered seats, a blackboard covered in equations, a lectern, tall windows.' },
+  iss: { build: iss, title: 'International Space Station', computer: 'laptop on a mounting arm', blurb: 'A lab module in zero gravity: racks, handrails, floating tools and an astronaut, the Earth outside.' },
+  workshop: { build: workshop, title: 'Watchmaker’s workshop', computer: 'monitor on the workbench', blurb: 'Workbench, magnifier, gears, a wall of clocks on time, a grandfather clock’s pendulum.' },
 };
 
 // Returns getScene(name): builds a scene on first request, adds its root to
@@ -62,7 +62,7 @@ export function sceneOfSlides(slides) {
   let current = DEFAULT_SCENE;
   return slides.map((s) => {
     if (s.meta.scene && SCENES[s.meta.scene]) current = s.meta.scene;
-    else if (s.meta.scene) console.warn(`unknown scene "${s.meta.scene}" in ${s.file}`);
+    else if (s.meta.scene) console.warn(`unknown scene '${s.meta.scene}' in ${s.file}`);
     return current;
   });
 }

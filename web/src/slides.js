@@ -160,12 +160,12 @@ const COMPONENTS = {
 
   // args: "title", or "tag | title" to replace the default tag
   story: (body, args) => {
-    const [tag, title] = args.includes('|') ? args.split('|').map((s) => s.trim()) : ["Retour d'expérience", args];
+    const [tag, title] = args.includes('|') ? args.split('|').map((s) => s.trim()) : ['Field story', args];
     return `<div class="c-story"><div class="story-head"><span class="story-tag">${inline(tag)}</span>` +
       `<span class="story-title">${inline(title)}</span></div><div class="story-body">${block(body)}</div></div>`;
   },
 
-  visual: (body) => `<div class="c-visual"><span class="label">Visuel à venir</span>${block(body)}</div>`,
+  visual: (body) => `<div class="c-visual"><span class="label">Visual to come</span>${block(body)}</div>`,
 
   source: (body) => `<div class="c-source">${block(body)}</div>`,
 

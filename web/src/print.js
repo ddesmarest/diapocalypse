@@ -27,7 +27,7 @@ const pages = slides.map((s, i) => {
     const meta = `${i + 1} / ${slides.length}${d ? ` · ${fmtMin(d)}` : ''}`;
     page.insertAdjacentHTML('beforeend',
       `<div class="print-notes-head"><span class="print-title"></span><span class="print-meta">${meta}</span></div>` +
-      `<div class="print-notebody">${s.notes ? renderNotes(s.notes) : '<p class="empty">Pas de notes pour cette slide.</p>'}</div>`);
+      `<div class="print-notebody">${s.notes ? renderNotes(s.notes) : '<p class="empty">No notes for this slide.</p>'}</div>`);
     page.querySelector('.print-title').textContent = slideTitle(s);
   }
   frenchTypography(page);
