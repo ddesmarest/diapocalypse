@@ -179,17 +179,14 @@ You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `ch
 
 ## Docker
 
-The Docker image contains everything the build needs: Node.js, Chromium and tmux. You don't have to install any of them. Build the image once:
+The Docker image contains everything the build needs: Node.js, Chromium and tmux. You don't have to install any of them. It is published for amd64 and arm64 on Docker Hub (`ddesmarest/diapocalypse`) and on the GitHub Container Registry (`ghcr.io/ddesmarest/diapocalypse`).
+
+If no image is available locally, `docker/diapocalypse.sh` asks whether to pull one of them or to build it from the repository. It builds without asking when it isn't run from a terminal. After that, it reuses the local image, checking in this order: `diapocalypse` (your own build), then ghcr.io, then Docker Hub. A pulled image is not updated automatically: run `docker pull <image>` to update it. You can also choose yourself:
 
 ```bash
-just image                      # or: docker build -t diapocalypse .
-```
-
-Or pull the published image (for amd64 and arm64) instead of building it. It is on the GitHub Container Registry and on Docker Hub:
-
-```bash
-docker pull ghcr.io/ddesmarest/diapocalypse     # or: docker pull ddesmarest/diapocalypse
-export DIAPOCALYPSE_IMAGE=ghcr.io/ddesmarest/diapocalypse   # makes docker/diapocalypse.sh use it
+just image                                                  # build it (or: docker build -t diapocalypse .)
+docker pull ghcr.io/ddesmarest/diapocalypse                 # or: docker pull ddesmarest/diapocalypse
+export DIAPOCALYPSE_IMAGE=ghcr.io/ddesmarest/diapocalypse   # force the image used by the wrapper, no question
 ```
 
 The image is published by `.github/workflows/docker.yml`. Every push to `main` that changes the image updates `latest`, and a `vX.Y.Z` tag publishes `X.Y.Z` and `X.Y`.
