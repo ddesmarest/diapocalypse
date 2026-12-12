@@ -1,6 +1,7 @@
 # Build the Docker image and publish it to Docker Hub and the GitHub Container Registry.
 # Setup (once): repository variable DOCKERHUB_USERNAME and secret DOCKERHUB_TOKEN (a Docker Hub
-# access token with Read & Write scope). Pull requests build the image without pushing it.
+# access token with Read & Write scope). If either is missing, the image is published to ghcr.io
+# only, with a warning. Pull requests build the image without pushing it.
 name: Docker image
 
 on:
@@ -23,14 +24,20 @@ concurrency:
 jobs:
   image:
     runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_ENABLED: ${{ vars.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
+      - name: Warn when Docker Hub is not configured
+        if: github.event_name != 'pull_request' && env.DOCKERHUB_ENABLED != 'true'
+        run: echo "::warning::DOCKERHUB_TOKEN secret or DOCKERHUB_USERNAME variable missing, publishing to ghcr.io only"
+
       - name: Log in to Docker Hub
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && env.DOCKERHUB_ENABLED == 'true'
         uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
@@ -48,7 +55,7 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: |
-            docker.io/${{ vars.DOCKERHUB_USERNAME }}/diapocalypse
+            name=docker.io/${{ vars.DOCKERHUB_USERNAME }}/diapocalypse,enable=${{ env.DOCKERHUB_ENABLED }}
             ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
