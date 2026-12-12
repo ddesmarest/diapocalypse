@@ -5,6 +5,10 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/ddesmarest/diapocalypse/actions/workflows/docker.yml"><img src="https://github.com/ddesmarest/diapocalypse/actions/workflows/docker.yml/badge.svg?branch=main" alt="Docker image build status"></a>
+</p>
+
 # Diapocalypse
 
 **The end of the world, as PowerPoint knows it.**
