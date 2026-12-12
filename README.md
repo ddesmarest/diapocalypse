@@ -5,6 +5,10 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/ddesmarest/diapocalypse/actions/workflows/docker.yml"><img src="https://github.com/ddesmarest/diapocalypse/actions/workflows/docker.yml/badge.svg?branch=main" alt="Docker image build status"></a>
+</p>
+
 # Diapocalypse
 
 **The end of the world, as PowerPoint knows it.**
@@ -176,6 +180,53 @@ just slides=my-talk pdf notes   # the same for another slide folder
 The PDF is flat: there are no 3D sets, and every `:::key` and `:::ask` block is shown, as at the end of the slide. Mermaid diagrams are drawn before printing. The file goes to `dist/pdf/` (or `PDF_DIR`), which Git ignores, and is named after the slide folder: each export overwrites the previous one of the same kind for that folder. Don't name a slide folder `pdf`. The export uses the page `dist/<set>/print.html`, which you can also open in a browser to preview it (add `#notes` to the URL for the notes version).
 
 You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `chromium-browser` on your `PATH`, or you can set `CHROME=/path/to/browser`.
+
+## Docker
+
+The Docker image contains everything the build needs: Node.js, Chromium and tmux. You don't have to install any of them. It is published for amd64 and arm64 on Docker Hub (`ddesmarest/diapocalypse`) and on the GitHub Container Registry (`ghcr.io/ddesmarest/diapocalypse`).
+
+If no image is available locally, `docker/diapocalypse.sh` asks whether to pull one of them or to build it from the repository. It builds without asking when it isn't run from a terminal. After that, it reuses the local image, checking in this order: `diapocalypse` (your own build), then ghcr.io, then Docker Hub. A pulled image is not updated automatically: run `docker pull <image>` to update it. You can also choose yourself:
+
+```bash
+just image                                                  # build it (or: docker build -t diapocalypse .)
+docker pull ghcr.io/ddesmarest/diapocalypse                 # or: docker pull ddesmarest/diapocalypse
+export DIAPOCALYPSE_IMAGE=ghcr.io/ddesmarest/diapocalypse   # force the image used by the wrapper, no question
+```
+
+The image is published by `.github/workflows/docker.yml`. Every push to `main` that changes the image updates `latest`, and a `vX.Y.Z` tag publishes `X.Y.Z` and `X.Y`.
+
+Then pass the slide folder and the output folder on the command line. The wrapper script mounts both folders, names the output after the slide folder, and creates the output folder if it is missing:
+
+```bash
+docker/diapocalypse.sh slides/my-talk out             # out/my-talk/index.html
+docker/diapocalypse.sh slides/my-talk out all         # deck + out/pdf/my-talk.pdf + out/pdf/my-talk-notes.pdf
+docker/diapocalypse.sh slides/my-talk out pdf notes   # out/pdf/my-talk-notes.pdf
+docker/diapocalypse.sh slides/my-talk out shot 8 desk # out/shots/s08-desk.png
+DELAY=1 docker/diapocalypse.sh slides/my-talk out term ls 100 12 ls --color=always /   # slides/my-talk/assets/ls.ans
+```
+
+The same with `docker run`: mount the slide folder on `/slides` and the output folder on `/out`. `NAME` names the output (default `deck`):
+
+```bash
+mkdir -p out
+docker run --rm -v "$PWD/slides/my-talk:/slides" -v "$PWD/out:/out" -e NAME=my-talk diapocalypse all
+```
+
+| Command | What it does |
+|---|---|
+| `build` (default) | Build `/out/<NAME>/` |
+| `watch` | Rebuild on every change (add `-it` so that Ctrl-C works) |
+| `pdf [notes]` | Build, then export `/out/pdf/<NAME>[-notes].pdf` |
+| `all` | Build, then export both PDFs |
+| `shot N [screen\|desk\|room]` | Build, then screenshot slide N into `/out/shots/` |
+| `scene NAME [screen\|desk\|room]` | Build, then screenshot a set into `/out/shots/` |
+| `check` | Build, then report the slides whose content had to shrink |
+| `term NAME COLS ROWS CMD…` | Capture a terminal program into `/slides/assets/NAME.ans` (`-e DELAY=…`, `-e KEYS=…`) |
+| `help` | List the commands |
+
+- **File ownership.** The container runs as the user and group that own the output folder (or the slide folder, if no output folder is mounted), so the files it writes belong to you, not to root. Create the output folder before you run `docker run`: if Docker creates a missing folder, root owns it and the files are written as root. The container warns you when that happens. Passing `--user "$(id -u):$(id -g)"` works too. With rootless Docker or Podman, files already belong to you.
+- **Terminal captures** run the command *inside the container*, so only the programs installed in the image are available. To capture another program, extend the image (`FROM diapocalypse` followed by `RUN apt-get update && apt-get install -y …`) and set `DIAPOCALYPSE_IMAGE` to the new image's name for the wrapper.
+- Without a `/slides` mount, the image builds the demo deck.
 
 ## Sets
 
