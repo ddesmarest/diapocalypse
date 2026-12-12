@@ -33,15 +33,15 @@ fi
 if [[ "${1:-}" == "scene" ]]; then
   NAME=${2:?scene name}
   SHOT=${3:-room}
-  mkdir -p shots
   OUT=${4:-shots/scene-$NAME-$SHOT.png}
+  mkdir -p "$(dirname "$OUT")"
   "$CHROME" "${FLAGS[@]}" --screenshot="$OUT" "file://$DIST/scenes.html#scene=$NAME&shot=$SHOT&s=${S:-8}${EXTRA:-}" 2>/dev/null >/dev/null
   echo "$OUT"
   exit
 fi
 SLIDE=${1:?slide number}
 SHOT=${2:-screen}
-mkdir -p shots
 OUT=${3:-shots/s$(printf %02d "$SLIDE")-$SHOT.png}
+mkdir -p "$(dirname "$OUT")"
 "$CHROME" "${FLAGS[@]}" --screenshot="$OUT" "$URL#s=$SLIDE&shot=$SHOT" 2>/dev/null >/dev/null
 echo "$OUT"

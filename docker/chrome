@@ -1,0 +1,4 @@
+#!/bin/sh
+# Chromium for headless captures in a container: its sandbox needs user namespaces that the default
+# Docker seccomp profile refuses, and /dev/shm is only 64 MB by default.
+exec chromium --no-sandbox --disable-dev-shm-usage "$@"

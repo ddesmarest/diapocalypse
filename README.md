@@ -177,6 +177,47 @@ The PDF is flat: there are no 3D sets, and every `:::key` and `:::ask` block is 
 
 You need Chrome or Chromium. The script finds `google-chrome`, `chromium` or `chromium-browser` on your `PATH`, or you can set `CHROME=/path/to/browser`.
 
+## Docker
+
+The Docker image contains everything the build needs: Node.js, Chromium and tmux. You don't have to install any of them. Build the image once:
+
+```bash
+just image                      # or: docker build -t diapocalypse .
+```
+
+Then pass the slide folder and the output folder on the command line. The wrapper script mounts both folders, names the output after the slide folder, and creates the output folder if it is missing:
+
+```bash
+docker/diapocalypse.sh slides/my-talk out             # out/my-talk/index.html
+docker/diapocalypse.sh slides/my-talk out all         # deck + out/pdf/my-talk.pdf + out/pdf/my-talk-notes.pdf
+docker/diapocalypse.sh slides/my-talk out pdf notes   # out/pdf/my-talk-notes.pdf
+docker/diapocalypse.sh slides/my-talk out shot 8 desk # out/shots/s08-desk.png
+DELAY=1 docker/diapocalypse.sh slides/my-talk out term ls 100 12 ls --color=always /   # slides/my-talk/assets/ls.ans
+```
+
+The same with `docker run`: mount the slide folder on `/slides` and the output folder on `/out`. `NAME` names the output (default `deck`):
+
+```bash
+mkdir -p out
+docker run --rm -v "$PWD/slides/my-talk:/slides" -v "$PWD/out:/out" -e NAME=my-talk diapocalypse all
+```
+
+| Command | What it does |
+|---|---|
+| `build` (default) | Build `/out/<NAME>/` |
+| `watch` | Rebuild on every change (add `-it` so that Ctrl-C works) |
+| `pdf [notes]` | Build, then export `/out/pdf/<NAME>[-notes].pdf` |
+| `all` | Build, then export both PDFs |
+| `shot N [screen\|desk\|room]` | Build, then screenshot slide N into `/out/shots/` |
+| `scene NAME [screen\|desk\|room]` | Build, then screenshot a set into `/out/shots/` |
+| `check` | Build, then report the slides whose content had to shrink |
+| `term NAME COLS ROWS CMD…` | Capture a terminal program into `/slides/assets/NAME.ans` (`-e DELAY=…`, `-e KEYS=…`) |
+| `help` | List the commands |
+
+- **File ownership.** The container runs as the user and group that own the output folder (or the slide folder, if no output folder is mounted), so the files it writes belong to you, not to root. Create the output folder before you run `docker run`: if Docker creates a missing folder, root owns it and the files are written as root. The container warns you when that happens. Passing `--user "$(id -u):$(id -g)"` works too. With rootless Docker or Podman, files already belong to you.
+- **Terminal captures** run the command *inside the container*, so only the programs installed in the image are available. To capture another program, extend the image (`FROM diapocalypse` followed by `RUN apt-get update && apt-get install -y …`) and set `DIAPOCALYPSE_IMAGE` to the new image's name for the wrapper.
+- Without a `/slides` mount, the image builds the demo deck.
+
 ## Sets
 
 | `scene:` | Set |

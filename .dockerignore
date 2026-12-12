@@ -1,0 +1,8 @@
+.git
+.claude
+dist
+web/node_modules
+web/shots
+slides/*
+!slides/demo
+docker/diapocalypse.sh

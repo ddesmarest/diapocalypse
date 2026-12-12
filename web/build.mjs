@@ -10,7 +10,7 @@
 
 import * as esbuild from 'esbuild';
 import { readFileSync, readdirSync, mkdirSync, copyFileSync, existsSync, rmSync, statSync, watch } from 'node:fs';
-import { join, dirname, basename, resolve } from 'node:path';
+import { join, dirname, basename, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -24,7 +24,8 @@ if (!existsSync(SLIDES_DIR)) throw new Error(`slide folder not found: ${SLIDES_D
 const NAME = process.env.NAME || basename(SLIDES_DIR);
 // `assets/<name>` in a slide: a file of the set's own assets/ folder.
 const ASSET_DIR = join(SLIDES_DIR, 'assets');
-const DIST = join(REPO, 'dist', NAME);
+// DIST overrides the output folder (the justfile and the Docker image set it).
+const DIST = process.env.DIST ? resolve(process.env.DIST) : join(REPO, 'dist', NAME);
 const WATCH = process.argv.includes('--watch');
 
 const FONTS = [
@@ -130,7 +131,7 @@ async function buildOnce(ctx) {
   copyStatic();
   copyAssets(slides);
   await ctx.rebuild();
-  console.log(`built dist/${NAME}/ (${slides.length} slides from ${SLIDES_DIR})`);
+  console.log(`built ${DIST.startsWith(REPO + '/') ? relative(REPO, DIST) : DIST}/ (${slides.length} slides from ${SLIDES_DIR})`);
   reportTodos(slides);
 }
 

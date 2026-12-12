@@ -50,6 +50,10 @@ term name cols rows +cmd:
 pdf notes="": build
     SLIDES={{slides}} web/shot.sh pdf {{notes}}
 
+# Build the Docker image (Node, Chromium, tmux), see docker/diapocalypse.sh to run it
+image:
+    docker build -t diapocalypse .
+
 # Create a new slide set in slides/NAME/ with starter slides (e.g. `just new my-talk "My talk"`)
 new name title="My presentation":
     #!/usr/bin/env bash
