@@ -185,6 +185,15 @@ The Docker image contains everything the build needs: Node.js, Chromium and tmux
 just image                      # or: docker build -t diapocalypse .
 ```
 
+Or pull the published image (for amd64 and arm64) instead of building it. It is on the GitHub Container Registry and on Docker Hub:
+
+```bash
+docker pull ghcr.io/ddesmarest/diapocalypse     # or: docker pull ddesmarest/diapocalypse
+export DIAPOCALYPSE_IMAGE=ghcr.io/ddesmarest/diapocalypse   # makes docker/diapocalypse.sh use it
+```
+
+The image is published by `.github/workflows/docker.yml`. Every push to `main` that changes the image updates `latest`, and a `vX.Y.Z` tag publishes `X.Y.Z` and `X.Y`.
+
 Then pass the slide folder and the output folder on the command line. The wrapper script mounts both folders, names the output after the slide folder, and creates the output folder if it is missing:
 
 ```bash
